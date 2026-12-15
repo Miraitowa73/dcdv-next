@@ -10,3 +10,13 @@ dialog.has-footer .dialog-body{flex:1;min-height:0;max-height:none;overflow:auto
 .dialog-footer button{flex:none;min-height:44px}
 @media(max-width:540px){.dialog-footer{flex-direction:column;align-items:stretch;gap:10px;padding-top:12px;margin-top:12px}.dialog-footer button{width:100%}}
 .metric-note{display:block;margin-top:5px;color:#9bacc1;font-size:11px;line-height:1.5}
+
+.practice-history {color:inherit;overflow-wrap:anywhere}
+.practice-history .practice-stats {display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.practice-history section {padding:14px;border-radius:12px;background:#16869a12}
+.practice-history article {display:grid;grid-template-columns:142px minmax(0,1fr);gap:10px;border-top:1px solid #9cacc64d;padding:14px 0}
+.practice-history p {margin:5px 0;white-space:pre-wrap;font-size:14px}
+.practice-history pre {white-space:pre-wrap;word-break:break-word;padding:14px;background:#0d1d36;color:#e4f2fc;border-radius:8px}
+.practice-history time,.practice-history small {font-size:12px;opacity:.8}
+.practice-history summary {cursor:pointer;font-weight:600;padding:6px 0}
+@media(max-width:580px){.practice-history article {grid-template-columns:1fr}}

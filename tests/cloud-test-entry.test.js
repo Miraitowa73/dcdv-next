@@ -32,7 +32,8 @@ test('migration is explicit, defaults to keeping original data, and local static
   assert.doesNotMatch(checkbox, /\bchecked\b/);
   assert.match(html, /href="\.\.\/DCDV\.html"/);
   assert.equal(resolvePublicStaticPath(root, '/cloud-test/'), path.join(root, 'cloud-test/index.html'));
-  for (const file of ['auth-local.js', 'account-config.js']) {
+  for (const file of ['auth-local.js', 'account-config.js', 'practice-core.js', 'practice-lesson.js',
+    'practice-history.js', 'practice.js', 'practice-log.js', 'practice.css']) {
     assert.equal(resolvePublicStaticPath(root, `/cloud-test/${file}`), path.join(root, 'cloud-test', file));
   }
   assert.equal(resolvePublicStaticPath(root, '/cloud-test/private.json'), null);

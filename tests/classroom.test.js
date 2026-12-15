@@ -29,6 +29,61 @@ async function fixture() {
   }
   return { store, call, actor, teacher, group, preview, importRows };
 }
+test('A7 practice history is class-scoped, append-only, paged and checks live roles and membership', async () => {
+  const { call, actor, teacher, group, importRows } = await fixture();
+  const other = await actor('teacher02','teacher');
+  const admin = await actor('admin02','admin');
+  const student = await actor('20260001');
+  const second = (await call('classes',{id:randomUUID(),name:'数电二班'},other.token)).class;
+  const members = [{studentNumber:'20260001',name:'同一学生'}];
+  await importRows(members);
+  await importRows(members,other.token,second.id);
+  const body = {classId:group.id,title:'与门',definition:{type:'逻辑表达式',expression:'A & B'}};
+  const create = 'practice/sessions';
+  assert.equal((await call(create,body,teacher.token)).status,403);
+  const session = await call(create,body,student.token);
+  assert.equal(session.status,200);
+  assert.equal((await call(create,body,student.token)).id,session.id);
+  const base = id=>'classes/'+id+'/students/'+student.user.id+'/practice';
+  const detail = id=>base(id)+'/'+session.id;
+  const add = (event,classId=group.id)=>call(create+'/'+session.id+'/events',{classId,event},student.token);
+  const event = {kind:'reference',area:'code',message:'查看参考代码',run:randomUUID(),code:'first',
+    seq:1,at:new Date().toISOString(),id:Date.now()+'-'+randomUUID()};
+  assert.equal((await add(event,second.id)).status,404);
+  const first = await add(event);
+  assert.equal(first.status,200);
+  assert.equal((await add(event)).received,first.received);
+  assert.equal((await add({...event,code:'changed'})).status,409);
+  assert.equal((await add({...event,kind:'result',status:'pass'})).status,400);
+  for(let i=2;i<=11;i++) {
+    const res=await add({...event,seq:i,id:(Number(event.id.slice(0,13))+i)+'-'+randomUUID()});
+    assert.equal(res.status,200);
+  }
+  assert.equal((await call(create,{...body,classId:second.id},student.token)).status,200);
+  assert.equal((await add({...event,code:'second'},second.id)).status,200);
+  const read = (url,token=teacher.token)=>call(url,undefined,token);
+  const list = await read(base(group.id));
+  assert.equal(list.sessions.length,1);
+  assert.equal(list.sessions[0].definition,undefined);
+  assert.equal((await read(detail(group.id),other.token)).status,404);
+  assert.equal((await read(detail(second.id),other.token)).events[0].event.code,'second');
+  assert.equal((await read(detail(group.id),student.token)).status,403);
+  await call('progress',{state:{completed:{}},revision:null},student.token,'PUT');
+  const page=await read(detail(group.id));
+  assert.equal(page.events.length,10); assert.equal(page.events[0].event.code,'first');
+  assert.deepEqual(page.definition,body.definition);
+  const cursor='?cursor='+encodeURIComponent(page.cursor);
+  assert.equal((await read(detail(group.id)+cursor)).events[0].event.seq,11);
+  assert.equal((await read(detail(second.id)+cursor,other.token)).status,400);
+  assert.equal((await call(base(group.id).replace(/practice$/,'remove'),{},teacher.token)).status,200);
+  assert.equal((await read(detail(group.id))).status,404);
+  assert.equal((await add(event)).status,404);
+  await call('classes/'+second.id,{archived:true},other.token,'PUT');
+  assert.equal((await add(event,second.id)).status,403);
+  await call('admin/teachers/revoke',{username:'teacher02'},admin.token);
+  assert.ok([401,403].includes((await read(detail(second.id),other.token)).status));
+});
+
 test('teacher progress catalog matches all 39 frontend levels and excludes teaching answers', () => {
   assert.equal(catalog.length, 39); assert.deepEqual(catalog, readCatalog());
   assert.ok(catalog.every(item => Object.keys(item).sort().join() === 'group,key,title'));

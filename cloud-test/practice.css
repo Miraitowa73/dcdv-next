@@ -1,0 +1,152 @@
+/* Digital design workspace. Keep the mixed-signal and challenge canvases independent. */
+#practice-bar, #practice-detail, #practice-table, .practice-guide, #practice-fsm {
+    --line: #293d59;
+    --muted: #a6b8d1;
+    --accent: #67e8f9;
+}
+#practice-bar[hidden], #practice-tools[hidden], #moore-control[hidden], #wave-diff[hidden] {display:none!important}
+#toast-container {pointer-events:none}
+#hdl-mode-group.hidden {display:none}
+#practice-bar,.practice-tabs,.practice-scope,.practice-tools,#practice-fsm,#practice-detail header {
+    display:flex; align-items:center; flex-wrap:wrap; gap:10px;
+}
+#practice-bar {padding:0 24px;justify-content:space-between;gap:4px 16px;background:#0b1426;border-bottom:1px solid var(--line);flex-shrink:0}
+#practice-bar:not([hidden]) ~ #newbie-flow-shell {display:none}
+#practice-bar.choosing-class,#class-picker[hidden],#class-picker:not([hidden]) ~ :is(#tab-define,#tab-verilog,#tab-wave) {display:none!important}
+#class-picker {position:absolute;inset:0;display:flex;overflow:auto;padding:32px 20px;background:radial-gradient(ellipse at 50% 18%,#0b2038,transparent 68%),#020617}
+.class-picker-content {width:min(560px,100%);margin:auto;min-width:0}
+.class-picker-icon {display:grid;place-items:center;width:48px;height:48px;border:1px solid #175270;border-radius:14px;color:#67e8f9;background:#09283b;margin-bottom:20px}
+.class-picker-icon svg {width:28px;height:28px}
+#class-picker-title {color:#f1f5f9;font-size:clamp(22px,3vw,28px);font-weight:650;letter-spacing:.02em}
+#class-picker-description,#class-picker-note {color:#b4c6dd;font-size:14px;line-height:1.8;margin-top:9px}
+#class-picker-note {font-size:13px;color:#93a7c1}
+#class-choices {display:grid;gap:12px;margin:26px 0 20px}
+.class-choice {display:flex;align-items:center;justify-content:space-between;gap:14px;text-align:left;background:#101e33;border:1px solid #314765;border-radius:14px;padding:18px 22px;color:#f1f5f9;transition:background .15s,border-color .15s}
+.class-choice:hover,.class-choice:focus-visible {background:#102c41;border-color:#3ad7eb;outline:2px solid transparent}
+.class-choice span:first-child {overflow-wrap:anywhere;min-width:0}
+.class-choice strong {display:block;font-size:18px;font-weight:600}
+.class-choice small {display:flex;gap:6px;align-items:center;color:#a1b6cf;margin-top:5px;font-size:13px}
+.class-choice small svg {height:14px;width:14px;flex-shrink:0}
+#practice-ports {overflow-wrap:anywhere;max-height:120px;overflow:auto;flex-shrink:0}
+.class-choice span:last-child {white-space:nowrap;font-size:14px;color:#67e8f9}
+.class-choice b {font-size:19px;margin-left:6px}
+.practice-scope label {color:#b0c4dd}
+.starter-tools {display:flex;align-items:center;gap:12px;margin-left:auto;font-size:12px}
+.starter-tools button {color:#a1b6cf;white-space:nowrap}
+.starter-tools button:disabled {opacity:.5;cursor:default}
+.starter-tools #starter-next,.starter-tools button:hover {color:#67e8f9}
+.starter-tools [hidden] {display:none!important}
+#tab-verilog .editor-topbar {flex-wrap:wrap;gap:8px;height:auto;min-height:42px}
+#verilog-editor {tab-size:4;line-height:1.6;font:15px/1.6 'Fira Code',Consolas,monospace}
+#verilog-editor::selection {color:#f0fdff;background:#075e79}
+.practice-tabs {gap:24px}
+.practice-tabs button {display:flex;align-items:center;gap:7px;padding:15px 2px 12px;border-bottom:3px solid transparent;color:var(--muted);font-size:15px}
+.practice-tabs svg {width:17px;height:17px}
+.practice-tabs button[aria-pressed=true] {border-color:#22d3ee;color:var(--accent);font-weight:600}
+.practice-tabs button:hover,.practice-link:hover {color:white}
+.practice-scope {color:var(--muted);font-size:12px}
+#practice-class,#practice-fsm select,#moore-value {background:#111e34;border:1px solid #354a68;border-radius:7px;padding:6px 8px;color:#e0f2fe;max-width:235px}
+#practice-sync.warning {color:#fbbf24}
+#practice-sync {max-width:270px}
+.practice-link {font-size:13px;color:#67e8f9;padding:4px;text-decoration:underline;text-underline-offset:4px;white-space:nowrap}
+.practice-note,.practice-guide {font-size:13px;line-height:1.7;color:var(--muted);padding:11px 14px}
+.practice-guide {margin:0 0 12px;border-left:2px solid #22d3ee;background:#0d1b32}
+#practice-table {flex-basis:39%;min-width:0}
+#practice-table>div:first-child {gap:4px;flex-wrap:wrap;height:auto;min-height:46px;padding:8px 12px}
+#practice-score {margin-left:auto;color:var(--accent);font-size:12px}
+#table-panel-content {overflow:auto}
+#practice-table .exercise {table-layout:auto;min-width:100%}
+#practice-table .exercise th,#practice-table .exercise td {padding:7px 8px;text-align:center;vertical-align:middle;white-space:nowrap}
+#practice-table .exercise th {position:sticky;top:0;z-index:1;background:#142238;color:var(--muted)}
+#practice-table .exercise .target {color:var(--accent)}
+.practice-cell {padding:5px 7px;min-height:32px;text-align:center;color:#f1f5f9;background:#081224;border:1px solid #455873;border-radius:6px;font:14px/1.45 Consolas,monospace}
+.practice-cell:focus {outline:2px solid #22d3ee;outline-offset:1px}
+.practice-cell.wrong,.practice-cell.invalid {border-color:#fb923c;background:#321d22}
+.practice-cell.ok {border-color:#34d399}
+.practice-cell.blank {border-style:dashed}
+.answer-cell small {display:block;white-space:normal;max-width:200px;margin:auto;font:12px/1.6 system-ui}
+.answer-cell small.wrong,.answer-cell small.invalid {min-width:135px;color:#fdba74}
+.answer-cell small.ok {color:#6ee7b7}
+.answer-cell small.blank {color:#cbd5e1}
+.practice-tools {flex-shrink:0;border-top:1px solid var(--line);background:#0e1a2e;padding:12px;gap:8px}
+.practice-tools button:not(.practice-link),.practice-action,#practice-detail button {
+    font-size:13px;line-height:1.45;padding:8px 12px;border:1px solid #425371;border-radius:8px;background:#18263f;color:#e0edff;white-space:nowrap
+}
+.practice-tools .practice-primary,.practice-action.practice-primary {border-color:#67e8f9!important;color:#082435!important;background:#67e8f9!important;font-weight:650}
+.practice-action:disabled {opacity:.45;cursor:default}
+.practice-tools button:hover,.practice-action:not(:disabled):hover,#practice-detail button:hover {filter:brightness(1.16)}
+#practice-detail {margin:auto;width:min(770px,94vw);max-height:86vh;padding:0;color:#dbeafe;background:#0e1b30;border:1px solid #374e70;border-radius:16px;box-shadow:0 22px 80px #02061799}
+#practice-detail::backdrop {background:#010715b8;backdrop-filter:blur(3px)}
+#practice-detail header {justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line);font-size:16px}
+#practice-detail-body {padding:18px;max-height:65vh;overflow:auto}
+#practice-detail p {margin:0 0 12px;font-size:14px;color:#c5d6ed}
+#practice-detail pre {font:14px/1.75 Consolas,monospace;background:#060e1f;border-radius:10px;padding:15px;overflow:auto}
+#practice-detail table {margin-bottom:16px;width:100%}
+#practice-fsm {padding:6px 10px;font-size:12px;background:#122036;color:#bfdbfe}
+#practice-fsm input {vertical-align:middle}
+#moore-value {width:82px}
+#practice-fsm + div {flex-wrap:wrap;gap:6px;height:auto;min-height:48px;padding:6px 10px}
+#tab-wave>div:first-child,#tab-wave>div:first-child>div,#wave-mode-group {flex-wrap:wrap;gap:8px}
+#practice-wave-scroll {overflow:auto}
+#practice-wave-scroll .wave-row {min-width:1420px;min-height:52px}
+#practice-wave-scroll .wave-signal-label {position:sticky;left:0;background:#050d20;z-index:3}
+#practice-wave-scroll .reference-row {color:#6ee7b7}
+#practice-wave-scroll .reference-row polyline {stroke:#34d399}
+.diff-overlay {position:absolute;inset-block:0;background:#fb923c26;border-bottom:2px solid #fb923c;pointer-events:none}
+#wave-diff {font-size:13px;color:#fde68a;padding:7px 0;max-height:72px;overflow:auto;flex-shrink:0}
+.practice-label {align-self:center;color:#a8bedb;font-size:12px}
+#tab-verilog .editor-shell,#tab-define .define-view {min-width:0}
+#compile-console {overflow-wrap:anywhere}
+#view-logic>div:first-child {gap:5px}
+#logic-input {flex:1 0 100%}
+#view-logic>div:first-child button {padding:7px 12px}
+#tab-define>.segmented-bar {flex-wrap:wrap}
+@media(min-width:1200px) {
+  .app-sidebar,.app-sidebar:hover {width:12.25rem}
+  .app-sidebar .sidebar-label {opacity:1;transform:none;max-width:none;width:auto;margin-left:.7rem!important;font-size:14px}
+  .app-sidebar .tab-btn,.app-sidebar:hover .tab-btn,.app-sidebar .sidebar-brand,.app-sidebar:hover .sidebar-brand {justify-content:flex-start;padding-inline:18px}
+}
+@media(max-width:1050px) {
+  .practice-scope {padding-bottom:6px}
+  #practice-bar {padding-inline:14px}
+  #tab-define,#tab-verilog,#tab-wave {padding:12px!important}
+}
+@media(max-width:1023px) {
+  #tab-define,#tab-verilog,#tab-wave {overflow:auto}
+  #tab-define>div:last-child,#tab-verilog>div:last-child {display:flex;flex-direction:column;flex:auto;min-height:auto}
+  #tab-define>div:last-child>div:first-child {min-height:300px;flex-shrink:0}
+  #tab-define>div:last-child>div:first-child:has(#view-fsm:not(.hidden),#view-diagram:not(.hidden)) {min-height:490px}
+  #practice-table {min-height:425px;flex-basis:auto}
+  #tab-verilog .editor-shell {min-height:300px}
+  #tab-wave>.glass-panel {min-height:420px}
+}
+@media(max-width:740px) {
+  #class-picker {padding:24px 16px}
+  .class-choice {padding:15px;gap:8px}
+  .class-choice strong {font-size:16px}
+  .class-choice b {margin-left:1px}
+  #tab-verilog .editor-topbar .window-dots {display:none}
+  #verilog-editor {padding:14px;font-size:13px}
+  body>.app-sidebar,body>.app-sidebar:hover {width:46px;min-width:0;max-width:46px}
+  body>.app-sidebar .tab-btn,body>.app-sidebar .sidebar-brand {padding-inline:0;justify-content:center}
+  body>main {min-width:0}
+  .app-sidebar .sidebar-label {display:none}
+  .app-sidebar:hover .tab-btn,.app-sidebar:hover .sidebar-brand {justify-content:center;padding:16px 0}
+  .app-header .institution-logo,.app-header .cloud-test-badge,.practice-tabs svg,.practice-label {display:none}
+  .app-header {padding-inline:8px!important}
+  #header-title {font-size:14px}
+  .practice-tabs {gap:12px}
+  .practice-tabs button {font-size:13px;padding:9px 0}
+  #practice-bar {padding-inline:9px}
+  #practice-class {max-width:145px}
+  .practice-scope {gap:4px;font-size:11px}
+  #tab-define .sub-tab-btn {font-size:12px;padding:6px}
+  #view-logic>div:first-child button {padding:6px}
+  #formula-display {font-size:28px;padding:16px}
+  #view-diagram {overflow:auto}
+  #view-diagram>div {min-width:600px}
+  #hdl-mode-group {flex-wrap:wrap}
+  #practice-tools {gap:4px;padding:8px}
+  #practice-tools button:not(.practice-link) {padding:7px}
+  .practice-cell {font-size:16px}
+}

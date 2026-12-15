@@ -46,6 +46,7 @@
     $('#dialog-content').innerHTML = `<div class="dialog-head"><h2>${esc(title)}</h2><button data-action="close" aria-label="关闭窗口">关闭</button></div><div class="dialog-body">${content}</div>${footer ? `<div class="dialog-footer">${footer}</div>` : ''}`;
     if (!dialog.open) dialog.showModal();
   }
+  const practiceHistory = PracticeHistory.create({api,modal,esc});
   function confirmAction(message) {
     return new Promise(resolve => {
       pendingConfirmation = resolve;
@@ -119,12 +120,12 @@
     const filtered = roster.filter(item => `${item.studentNumber} ${item.name}`.toLowerCase().includes(query)).sort((a, b) => (sort === 'desc' ? b.rate - a.rate : sort === 'asc' ? a.rate - b.rate : 0) || a.studentNumber.localeCompare(b.studentNumber));
     const pages = Math.max(1, Math.ceil(filtered.length / 50)); currentPage = Math.min(currentPage, pages);
     $('#count').textContent = `共 ${filtered.length} 人 · 每页 50 人`;
-    $('#students').innerHTML = filtered.slice((currentPage - 1) * 50, currentPage * 50).map(item => `<tr><td class="mono">${esc(item.studentNumber)}</td><td>${esc(item.name)}</td><td>${item.completed} / ${item.total}</td><td><div class="progress"><div class="track"><span style="width:${Number(item.rate) || 0}%"></span></div>${item.rate}%</div></td><td>${totalTime(item)}</td><td>${errorsText(item.errorCount, item.errorsPartial)}</td><td class="muted">${item.updatedAt ? esc(new Date(item.updatedAt).toLocaleString('zh-CN', { hour12: false })) : '尚未同步'}</td><td><div class="actions"><button class="link" data-action="detail" data-id="${esc(item.userId)}">查看明细</button><button data-action="remove" data-id="${esc(item.userId)}">移出班级</button></div></td></tr>`).join('') || '<tr><td colspan="8" class="empty">没有符合条件的学生。可导入名单，或调整搜索条件。</td></tr>';
+    $('#students').innerHTML = filtered.slice((currentPage - 1) * 50, currentPage * 50).map(item => `<tr><td class="mono">${esc(item.studentNumber)}</td><td>${esc(item.name)}</td><td>${item.completed} / ${item.total}</td><td><div class="progress"><div class="track"><span style="width:${Number(item.rate) || 0}%"></span></div>${item.rate}%</div></td><td>${totalTime(item)}</td><td>${errorsText(item.errorCount, item.errorsPartial)}</td><td class="muted">${item.updatedAt ? esc(new Date(item.updatedAt).toLocaleString('zh-CN', { hour12: false })) : '尚未同步'}</td><td><div class="actions"><button class="link" data-action="detail" data-id="${esc(item.userId)}">闯关明细</button><button data-action="practice" data-id="${esc(item.userId)}">练习记录</button><button data-action="remove" data-id="${esc(item.userId)}">移出班级</button></div></td></tr>`).join('') || '<tr><td colspan="8" class="empty">没有符合条件的学生。可导入名单，或调整搜索条件。</td></tr>';
     $('#pager').innerHTML = `<button data-action="previous" ${currentPage === 1 ? 'disabled' : ''}>上一页</button><span>${currentPage} / ${pages}</span><button data-action="next" ${currentPage === pages ? 'disabled' : ''}>下一页</button>`;
   }
   async function renderStudentClasses() {
     const groups = await paged('my-classes', 'classes');
-    $('#content').innerHTML = `<p class="eyebrow">学习账号</p><h1>我的班级</h1><p class="subtext">班级由老师导入学号加入。所属班级的老师可以查看你的关卡完成情况、最新判定、提示使用次数、首次通关耗时与错误次数。<br>各班共用学习进度，老师看不到你的代码、答案和电路草稿。</p>${groups.map(group => `<section class="student-class"><h3>${esc(group.name)} ${group.archived ? '<span class="pill warn">已归档</span>' : ''}</h3><span class="muted">负责老师：${esc(group.teacher)}</span></section>`).join('') || '<div class="empty">暂未加入班级。请将你的学号告知老师，由老师导入名单。</div>'}<p class="help">账号：${esc(user.username)}${user.studentNumber ? '' : ' · 当前为旧用户名账号；导入名单按学号账号匹配，不会自动合并账号。'}</p><a href="./?learn=1">继续学习 →</a>`;
+    $('#content').innerHTML = `<p class="eyebrow">学习账号</p><h1>我的班级</h1><p class="subtext">班级由老师导入学号加入。所属班级的老师可以查看你的关卡完成情况、最新判定、提示使用次数、首次通关耗时与错误次数。<br>各班共用闯关统计。数字电路设计练习按所选班级保存，负责老师可查看你提交的表格和代码、检查反馈、修改、查看提示与参考答案及波形对比的记录和时间。未提交的草稿只保存在本机。</p>${groups.map(group => `<section class="student-class"><h3>${esc(group.name)} ${group.archived ? '<span class="pill warn">已归档</span>' : ''}</h3><span class="muted">负责老师：${esc(group.teacher)}</span></section>`).join('') || '<div class="empty">暂未加入班级。请将你的学号告知老师，由老师导入名单。</div>'}<p class="help">账号：${esc(user.username)}${user.studentNumber ? '' : ' · 当前为旧用户名账号；导入名单按学号账号匹配，不会自动合并账号。'}</p><a href="./?learn=1">继续学习 →</a>`;
   }
   function showImport() {
     preview = null;
@@ -188,7 +189,8 @@
         if (!target) throw new Error('账号信息已改变，请刷新重试。');
         modal('修改显示姓名', `<form id="name-form" data-mode="${action}" data-username="${esc(target.username)}"><label>登录账号<input value="${esc(target.username)}" readonly aria-readonly="true" autocomplete="off"></label><label>显示姓名<input name="displayName" value="${esc(target.displayName || '')}" autocomplete="name" maxlength="40" placeholder="请输入中文姓名，例如：李明" required></label><p class="help">学生和管理员会看到此姓名。这里不填写密码；保存后登录账号、密码、班级和进度保持不变。</p><button type="submit" class="primary">保存姓名</button></form>`);
       }
-      else if (action === 'select-class') await selectClass(button.dataset.id);
+      else if (action.startsWith('practice')) await practiceHistory(action,button,selected.id);
+    else if (action === 'select-class') await selectClass(button.dataset.id);
       else if (action === 'refresh') await selectClass(selected.id);
       else if (action === 'previous' || action === 'next') { currentPage += action === 'next' ? 1 : -1; renderStudents(); }
       else if (action === 'create-class' || action === 'rename-class') modal(action === 'create-class' ? '创建班级' : '修改班级名称', `<form id="class-form" data-mode="${action}" data-id="${action === 'create-class' ? crypto.randomUUID() : selected.id}"><label>班级名称<input name="name" maxlength="40" required value="${action === 'rename-class' ? esc(selected.name) : ''}" placeholder="例如：2026 级数字电路 1 班"></label><button class="primary" type="submit">保存班级</button></form>`);

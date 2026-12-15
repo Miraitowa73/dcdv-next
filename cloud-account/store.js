@@ -6,7 +6,7 @@ function createTableStore({ credentials, endpoint, instanceName, prefix = 'dcdv_
   if (!credentials?.accessKeyId || !credentials?.accessKeySecret || !credentials?.securityToken) throw new Error('FC function role credentials are required');
   if (!instanceName || !/^https:\/\/[a-z0-9.-]+\.tablestore\.aliyuncs\.com$/.test(endpoint || '')) throw new Error('A secure Tablestore endpoint is required');
   if (!/^[A-Za-z][A-Za-z0-9_]{0,40}$/.test(prefix)) throw new Error('Invalid table prefix');
-  const tables = Object.fromEntries(['users', 'progress', 'ephemeral', 'classes', 'class_members'].map(name => [name, `${prefix}${name}`]));
+  const tables = Object.fromEntries(['users', 'progress', 'ephemeral', 'classes', 'class_members', 'practice'].map(name => [name, `${prefix}${name}`]));
   const client = new SDK.Client({ accessKeyId: credentials.accessKeyId, secretAccessKey: credentials.accessKeySecret, securityToken: credentials.securityToken, endpoint, instancename: instanceName, maxRetries: 2 });
   // SDK 5.6.5 tries an unavailable XML parser for binary Tablestore errors,
   // losing OTSConditionCheckFail and other service codes. Decode the SDK's

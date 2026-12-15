@@ -83,7 +83,9 @@ function createClassroom({ store, now = Date.now, rateLimit }) {
     const priorName = member?.value.active ? member.value.name : (account?.value.displayName || '');
     return { ...row, status: account ? (member?.value.active ? 'member' : 'existing') : 'new', nameConflict: !!priorName && priorName !== row.name, priorName };
   }
+  const practice = require('./practice').createPractice({ store, now, rateLimit, memberOf, ownedClass });
   return async function route({ path, method, data, user, query }) {
+    if (path.includes('/practice')) return practice({ path, method, data, user, query });
     if (method === 'POST' && ['/api/account/profile', '/api/account/admin/teachers/profile'].includes(path)) {
       const adminEdit = path.endsWith('/teachers/profile');
       if (adminEdit) role(user, 'admin');

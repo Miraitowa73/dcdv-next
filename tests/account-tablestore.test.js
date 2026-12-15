@@ -21,6 +21,10 @@ test('range reads use bounded key prefixes, decode cursor wire format and projec
   assert.equal(result.cursor, 'owner:abc:two'); assert.equal(requests[0].limit, 50);
   assert.deepEqual(await store.summary('abc'), summary); assert.deepEqual(requests[1].columnsToGet, ['summary']);
   await assert.rejects(store.scan('classes', 'owner:abc:', 'owner:another:'), /cursor/);
+  await store.scan('practice','e:class:student:',null,10);
+  assert.equal(requests[2].tableName,'dcdv_practice');
+  assert.deepEqual(requests[2].inclusiveStartPrimaryKey,[{key:'e:class:student:'}]);
+  await assert.rejects(store.scan('practice','e:class:student:','e:other:student:'), /cursor/);
 });
 
 test('Tablestore adapter encodes conditional writes and decodes real SDK row wire data', async () => {

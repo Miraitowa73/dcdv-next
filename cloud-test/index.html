@@ -2596,6 +2596,7 @@
         .cloud-test-back { display: inline-block; color: #67e8f9; font-size: .8rem; margin-bottom: 1.5rem; }
         .cloud-test-back:hover { text-decoration: underline; }
     </style>
+    <link rel="stylesheet" href="./practice.css">
 </head>
 <body class="auth-locked flex w-screen selection:bg-cyan-500 selection:text-white" onload="initApp()">
 
@@ -2678,25 +2679,17 @@
             <span class="sidebar-label ml-3 font-bold text-xl tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500">DCDV</span>
         </div>
         <div class="flex-1 py-6 flex flex-col gap-2">
-            <button onclick="switchTab('tab-define')" class="tab-btn active flex items-center px-6 py-4 hover:bg-slate-800 transition-colors group">
+                <button aria-label="数字电路设计" title="数字电路设计" onclick="switchTab('tab-define')" class="tab-btn active flex items-center px-6 py-4 hover:bg-slate-800 transition-colors group">
                 <i data-lucide="pen-tool" class="w-6 h-6 text-slate-400 group-hover:text-cyan-400"></i>
-                <span class="sidebar-label ml-4 font-medium">1 功能定义</span>
+                <span class="sidebar-label ml-4 font-medium">1 数字电路设计</span>
             </button>
-            <button onclick="switchTab('tab-verilog')" class="tab-btn flex items-center px-6 py-4 hover:bg-slate-800 transition-colors group">
-                <i data-lucide="code" class="w-6 h-6 text-slate-400 group-hover:text-cyan-400"></i>
-                <span class="sidebar-label ml-4 font-medium">2 Verilog代码生成</span>
-            </button>
-            <button onclick="switchTab('tab-wave')" class="tab-btn flex items-center px-6 py-4 hover:bg-slate-800 transition-colors group">
-                <i data-lucide="activity" class="w-6 h-6 text-slate-400 group-hover:text-cyan-400"></i>
-                <span class="sidebar-label ml-4 font-medium">3 波形仿真</span>
-            </button>
-            <button onclick="switchTab('tab-mixed')" class="tab-btn flex items-center px-6 py-4 hover:bg-slate-800 transition-colors group">
+                <button aria-label="数模混合仿真" title="数模混合仿真" onclick="switchTab('tab-mixed')" class="tab-btn flex items-center px-6 py-4 hover:bg-slate-800 transition-colors group">
                 <i data-lucide="layers" class="w-6 h-6 text-slate-400 group-hover:text-cyan-400"></i>
-                <span class="sidebar-label ml-4 font-medium">4 数模混合仿真</span>
+                <span class="sidebar-label ml-4 font-medium">2 数模混合仿真</span>
             </button>
-            <button onclick="switchTab('tab-challenge')" class="tab-btn flex items-center px-6 py-4 hover:bg-slate-800 transition-colors group">
+                <button aria-label="闯关教学" title="闯关教学" onclick="switchTab('tab-challenge')" class="tab-btn flex items-center px-6 py-4 hover:bg-slate-800 transition-colors group">
                 <i data-lucide="flag" class="w-6 h-6 text-slate-400 group-hover:text-cyan-400"></i>
-                <span class="sidebar-label ml-4 font-medium">5 闯关教学</span>
+                <span class="sidebar-label ml-4 font-medium">3 闯关教学</span>
             </button>
         </div>
     </nav>
@@ -2704,7 +2697,7 @@
     <main class="flex-1 relative bg-slate-950 flex flex-col min-w-0">
         <header class="app-header h-16 border-b border-white/5 flex items-center justify-between px-6 bg-slate-900/70 backdrop-blur-md shadow-sm z-40 shrink-0">
             <div class="flex items-center gap-3">
-                <h2 id="header-title" class="text-lg font-semibold text-slate-200">Digital Circuit Design Visualizer</h2>
+                <h2 id="header-title" class="text-lg font-semibold text-slate-200">数字电路设计</h2>
                 <a href="../DCDV.html" class="cloud-test-badge" title="返回原版（本机账号）">云端账号测试版 ↗</a>
             </div>
             <div class="institution-logo">
@@ -2747,13 +2740,30 @@
                 </div>
             </div>
         </header>
+        <div id="practice-bar">
+            <nav aria-label="数字电路设计" class="practice-tabs">
+                <button data-work="tab-define" aria-pressed="true" onclick="switchTab('tab-define')"><i data-lucide="pen-tool"></i>功能定义</button>
+                <button data-work="tab-verilog" aria-pressed="false" onclick="switchTab('tab-verilog')"><i data-lucide="code"></i>Verilog 代码</button>
+                <button data-work="tab-wave" aria-pressed="false" onclick="switchTab('tab-wave')"><i data-lucide="activity"></i>波形仿真</button>
+            </nav>
+            <div class="practice-scope">
+                <label for="practice-class">当前班级</label>
+                <select id="practice-class" aria-label="练习所属班级"></select>
+                <button id="practice-sync" aria-live="polite" title="重试同步">正在读取班级…</button>
+                <button id="practice-info" class="practice-link">记录说明</button>
+            </div>
+        </div>
+        <dialog id="practice-detail" aria-labelledby="practice-detail-title">
+            <header><h3 id="practice-detail-title"></h3><button onclick="this.closest('dialog').close()">关闭</button></header>
+            <div id="practice-detail-body"></div>
+        </dialog>
 
         <div id="newbie-flow-shell" class="px-6 pt-4 pb-2 shrink-0">
             <div class="workflow-bar">
                 <div class="workflow-bar-head">
                     <div>
                         <div class="workflow-overline">推荐流程</div>
-                        <div class="workflow-title">先定义功能 -&gt; 再生成代码 -&gt; 再编译检查 -&gt; 最后运行仿真</div>
+                        <div class="workflow-title">先定义功能 -&gt; 再编写代码 -&gt; 再编译检查 -&gt; 最后运行仿真</div>
                     </div>
                     <button type="button" class="workflow-dismiss" onclick="dismissNewbieHints()">隐藏提示</button>
                 </div>
@@ -2764,7 +2774,7 @@
                     </div>
                     <div class="workflow-step" data-step="generate">
                         <span class="workflow-step-index">2</span>
-                        <span>生成代码</span>
+                        <span>编写代码</span>
                     </div>
                     <div class="workflow-step" data-step="compile">
                         <span class="workflow-step-index">3</span>
@@ -2779,7 +2789,16 @@
             </div>
         </div>
 
-        <div class="flex-1 overflow-hidden relative">
+        <div class="flex-1 overflow-hidden relative min-h-0">
+            <section id="class-picker" aria-labelledby="class-picker-title" hidden>
+                <div class="class-picker-content">
+                    <div class="class-picker-icon"><i data-lucide="graduation-cap"></i></div>
+                    <h2 id="class-picker-title">选择本次练习的班级</h2>
+                    <p id="class-picker-description"></p>
+                    <div id="class-choices"></div>
+                    <p id="class-picker-note">下次会自动进入上次选择的班级。进入后，可在顶部「当前班级」切换。</p>
+                </div>
+            </section>
 
             <!-- TAB 1: 功能定义 -->
             <div id="tab-define" class="absolute inset-0 flex flex-col p-6 animate-fade-in min-h-0">
@@ -2799,8 +2818,8 @@
                         
                         <!-- View 1: Logic -->
                         <div id="view-logic" class="define-view flex-1 flex flex-col">
-                            <div class="flex gap-2 mb-4">
-                                <input type="text" id="logic-input" class="flex-1 bg-slate-950 border border-slate-700 rounded-lg p-3 text-lg text-slate-200 font-mono focus:outline-none focus:border-cyan-500" value="(~A & B) | C" oninput="renderLogicFormula()">
+                            <div class="flex flex-wrap gap-2 mb-4">
+                                <input type="text" id="logic-input" class="flex-1 min-w-0 bg-slate-950 border border-slate-700 rounded-lg p-3 text-lg text-slate-200 font-mono focus:outline-none focus:border-cyan-500" value="(~A & B) | C" oninput="renderLogicFormula()">
                                 <button class="bg-slate-800 hover:bg-slate-700 px-4 py-2 rounded text-slate-300 font-mono" onclick="insertLogicSymbol('&')">· (&amp;)</button>
                                 <button class="bg-slate-800 hover:bg-slate-700 px-4 py-2 rounded text-slate-300 font-mono" onclick="insertLogicSymbol('|')">+ (|)</button>
                                 <button class="bg-slate-800 hover:bg-slate-700 px-4 py-2 rounded text-yellow-400 font-mono" onclick="insertLogicSymbol('~')">‾ (~)</button>
@@ -2886,13 +2905,19 @@
 
                         <!-- View 3: FSM -->
                         <div id="view-fsm" class="define-view hidden flex-1 flex flex-col relative bg-[#020617] rounded-lg border border-slate-700 overflow-hidden">
+                        <div id="practice-fsm">
+                            <select id="fsm-type" aria-label="状态机类型"><option value="mealy">Mealy · 转移输出</option><option value="moore">Moore · 状态输出</option></select>
+                            <label><input type="checkbox" id="fsm-register"> 输出寄存</label>
+                            <span>clk ↑ · rst 高有效</span>
+                            <label id="moore-control" hidden>选中状态的输出 <input id="moore-value" maxlength="32" placeholder="如 01" autocomplete="off"></label>
+                        </div>
                             <div class="h-12 bg-slate-800 border-b border-slate-700 flex items-center px-4 justify-between shrink-0 z-20">
                                 <div class="flex gap-2">
                                     <button class="bg-slate-700 hover:bg-cyan-900 border border-slate-600 px-3 py-1 rounded text-xs text-slate-200" onclick="addFsmState()">+ 添加状态圆圈</button>
                                     <button class="bg-red-900/50 hover:bg-red-700 border border-red-800 px-3 py-1 rounded text-xs text-red-200 ml-2" onclick="clearFsm()">清空</button>
                                 </div>
                                 <div class="flex gap-2 items-center" id="fsm-edit-panel" style="visibility: hidden;">
-                                    <span class="text-xs text-slate-400 font-bold">编辑属性:</span>
+                                    <span class="text-xs text-slate-400 font-bold">名称或条件</span>
                                     <input type="text" id="fsm-label-input" class="bg-slate-950 border border-slate-600 rounded px-2 py-1 text-sm text-cyan-300 font-mono focus:outline-none focus:border-cyan-500 w-32 shadow-inner" oninput="updateFsmLabel(this.value)">
                                 </div>
                             </div>
@@ -2914,22 +2939,28 @@
                         <!-- View 4: Text -->
                         <div id="view-text" class="define-view hidden flex-1 flex flex-col">
                             <div class="text-slate-400 text-sm mb-2 flex justify-between items-center">
-                                <span>输入功能描述后，点击下方按钮生成代码</span>
+                                <span>可在 Verilog 代码页自己编写，也可主动查看 AI 示例</span>
                             </div>
-                            <textarea id="text-desc-input" class="flex-1 bg-slate-950 border border-slate-700 rounded-lg p-4 text-slate-300 resize-none focus:outline-none focus:border-cyan-500 mb-4" placeholder="例如：设计一个带有使能端（en）的8位计数器..."></textarea>
+                            <textarea id="text-desc-input" oninput="updateRightPanelTable()" class="flex-1 bg-slate-950 border border-slate-700 rounded-lg p-4 text-slate-300 resize-none focus:outline-none focus:border-cyan-500 mb-4" placeholder="例如：设计一个带有使能端（en）的8位计数器..."></textarea>
                             <button id="btn-ai-generate" onclick="generateVerilogFromAI()" class="ai-cta w-full px-6 py-3 text-sm font-bold flex items-center justify-center">
-                                ✨ 让 AI 根据上方描述生成 Verilog 代码
+                                ✨ 查看 AI 生成的 Verilog 示例（将记录查看）
                             </button>
                         </div>
                     </div>
 
                     <!-- Right Column: Live Data Table -->
-                    <div class="w-full lg:w-1/3 glass-panel panel-surface flex flex-col overflow-hidden min-h-0">
+                    <div id="practice-table" class="w-full lg:w-1/3 glass-panel panel-surface flex flex-col overflow-hidden min-h-0">
                         <div class="h-12 bg-slate-800/70 backdrop-blur-md flex items-center px-4 border-b border-white/5 shrink-0 z-20">
                             <i data-lucide="table-2" class="w-4 h-4 text-cyan-400 mr-2"></i>
                             <span class="text-sm font-bold text-slate-200" id="table-panel-title">实时真值表</span>
+                        <span id="practice-score" aria-live="polite"></span>
                         </div>
                         <div class="flex-1 overflow-y-auto p-0 relative custom-scrollbar bg-slate-900/50" id="table-panel-content"></div>
+                    <div id="practice-tools" class="practice-tools" hidden>
+                        <button id="check-table" class="practice-primary">检查填写</button>
+                        <button id="show-table">查看完整答案</button>
+                        <button id="reset-table" class="practice-link">重练</button>
+                    </div>
                     </div>
                 </div>
             </div>
@@ -2937,23 +2968,19 @@
             <!-- TAB 2: Verilog -->
             <div id="tab-verilog" class="absolute inset-0 hidden flex-col p-6 bg-slate-950 min-h-0">
                 <div class="flex flex-wrap justify-between items-center gap-3 mb-4 shrink-0">
-                    <div class="segmented-bar" id="hdl-mode-group">
+                    <div class="segmented-bar" id="hdl-mode-group" aria-label="模板和参考代码风格">
                         <button onclick="switchHdlMode(this, '数据流')" class="hdl-btn segmented-btn active">数据流方式</button>
                         <button onclick="switchHdlMode(this, '门级')" class="hdl-btn segmented-btn">结构级方式</button>
                         <button onclick="switchHdlMode(this, '行为级')" class="hdl-btn segmented-btn">行为级方式</button>
                     </div>
                     <div class="flex flex-wrap gap-2">
                         <button id="btn-ai-review" onclick="runAICodeReview()" class="primary-cta ai-cta px-4 py-1.5 text-sm flex items-center">✨ AI 代码审查</button>
-                        <button id="btn-compile-current-hdl" onclick="runCompile({ useCurrentHdl: true })" title="直接编译编辑器中的代码；编译通过后，仿真也使用这份 HDL。" class="primary-cta border border-cyan-700 bg-cyan-950 hover:bg-cyan-900 text-cyan-100 px-4 py-1.5 text-sm flex items-center"><i data-lucide="file-code-2" class="w-4 h-4 mr-2"></i> 使用当前 HDL 编译</button>
-                        <button id="btn-run-compile" onclick="runCompile()" class="primary-cta bg-emerald-600 hover:bg-emerald-500 px-4 py-1.5 text-sm flex items-center"><i data-lucide="play" class="w-4 h-4 mr-2"></i> 检查代码是否可编译</button>
+                    <button id="btn-compile-current-hdl" class="practice-action" onclick="runCompile()">仅编译</button>
+                    <button id="show-code" class="practice-action">查看参考代码</button>
+                    <button id="btn-run-compile" class="practice-action practice-primary" onclick="PracticeWorkspace.checkCode()">检查代码</button>
                     </div>
                 </div>
-                <div class="hdl-helper-strip mb-4 shrink-0">
-                    <span><strong>数据流</strong>：assign 连续赋值</span>
-                    <span><strong>结构级</strong>：门或模块实例化</span>
-                    <span><strong>行为级</strong>：always 块描述</span>
-                    <span>手工修改代码后，点击<strong>使用当前 HDL 编译</strong>，后续仿真将使用这份代码。</span>
-                </div>
+            <div id="practice-ports" class="practice-guide"></div>
                 <div class="flex flex-wrap items-center gap-3 mb-4 shrink-0">
                     <div id="backend-status-chip" class="status-chip info">
                         <span class="uppercase tracking-[0.2em] text-[10px] text-slate-500">Backend</span>
@@ -2965,15 +2992,20 @@
                             <option value="">自动选择</option>
                         </select>
                     </label>
-                    <div id="compiled-design-summary" class="text-xs text-slate-400">先在“功能定义”完成设计；这里会自动生成代码。下一步点击“检查代码是否可编译”。</div>
+                <div id="compiled-design-summary" class="text-xs text-slate-400">先编写代码，再检查功能。</div>
                 </div>
                 <div class="flex-1 flex flex-col lg:flex-row gap-4 min-h-0">
                     <div class="flex-1 editor-shell flex flex-col overflow-hidden relative min-h-0">
                         <div class="editor-topbar shrink-0">
                             <div class="window-dots"><span></span><span></span><span></span></div>
                             <span class="text-xs text-slate-400 font-mono">module_design.v</span>
+                            <div class="starter-tools">
+                                <button id="starter-next" type="button" title="选中下一个待填写的位置，直接输入即可替换">定位待填</button>
+                                <button id="starter-reset" type="button">恢复模板</button>
+                                <button id="starter-undo" type="button" hidden>找回草稿</button>
+                            </div>
                         </div>
-                        <textarea id="verilog-editor" class="flex-1 w-full bg-transparent text-slate-300 py-4 pr-4 pl-12 code-font text-sm resize-none focus:outline-none" spellcheck="false"></textarea>
+                        <textarea id="verilog-editor" class="flex-1 w-full bg-transparent text-slate-300 py-4 pr-4 pl-12 code-font text-sm resize-none focus:outline-none" aria-label="我的 Verilog 代码" placeholder="在这里编写你的 Verilog 模块…" spellcheck="false"></textarea>
                     </div>
                     <div class="lg:w-1/3 editor-shell flex flex-col min-h-0">
                         <div class="editor-topbar shrink-0">
@@ -2991,26 +3023,30 @@
                     <div class="segmented-bar" id="wave-mode-group">
                         <button onclick="switchWaveMode(this, 'view-wave-visual')" class="wave-btn segmented-btn active">可视化编辑</button>
                         <button onclick="switchWaveMode(this, 'view-wave-code')" class="wave-btn segmented-btn">Testbench</button>
+                    <button type="button" id="run-practice-wave" class="practice-action" onclick="runSimulation()">运行仿真</button>
+                    <button type="button" id="compare-wave" class="practice-action practice-primary" disabled>对比参考波形</button>
                     </div>
                     <div class="flex items-center gap-3">
                         <label class="flex items-center gap-2 text-xs text-slate-400">
                             步长(ns)
                             <input id="wave-step-ns" type="number" min="1" value="10" oninput="updateWaveStepNs(this.value)" class="w-24 rounded-lg border border-slate-700 bg-slate-900/70 px-3 py-2 text-cyan-300 outline-none">
                         </label>
-                        <span id="wave-refresh-status" class="text-xs text-cyan-300">波形已改为实时刷新</span>
+                        <span id="wave-refresh-status" class="text-xs text-cyan-300">等待学生代码</span>
                     </div>
                 </div>
                 <div id="wave-blocking-hint" class="wave-blocking-hint mb-4 shrink-0 hidden">
-                    <div class="font-semibold">当前波形会根据定义区实时刷新</div>
-                    <div class="text-xs text-amber-100/80 mt-1">如果你需要查看 HDL 编译信息，请到“HDL代码生成”页执行编译检查。</div>
+                <div class="font-semibold">请先在 Verilog 代码页编写并编译自己的模块。</div>
                 </div>
                 <div class="flex-1 glass-panel panel-surface p-4 flex flex-col relative overflow-hidden min-h-0">
                     <div id="view-wave-visual" class="wave-view flex-1 flex flex-col relative min-h-0">
                         <div class="flex gap-2 mb-4 bg-slate-900/70 border border-white/5 backdrop-blur-md p-2 rounded-2xl w-fit shrink-0 shadow-lg shadow-slate-950/20">
                             <button class="p-1 hover:bg-slate-700 rounded text-cyan-400" onclick="randomizeWaveInputs()"><i data-lucide="shuffle" class="w-5 h-5"></i></button>
                             <button class="p-1 hover:bg-slate-700 rounded text-pink-400" onclick="clearWaveInputs()"><i data-lucide="x-circle" class="w-5 h-5"></i></button>
+                        <button type="button" class="practice-link" onclick="PracticeWorkspace.stimulus()">载入测试输入</button>
+                        <span class="practice-label">点击输入波形切换电平</span>
                         </div>
-                        <div class="flex-1 bg-[#020617] rounded-xl border border-white/5 relative overflow-y-auto flex flex-col p-4 bg-grid custom-scrollbar">
+                    <div id="wave-diff" role="status" hidden></div>
+                        <div id="practice-wave-scroll" class="flex-1 bg-[#020617] rounded-xl border border-white/5 relative overflow-y-auto flex flex-col p-4 bg-grid custom-scrollbar">
                             <div id="wave-timeline" class="h-6 flex border-b border-slate-800 text-[10px] text-slate-500 relative shrink-0" style="margin-left: 140px;"></div>
                             <div id="wave-signals-container" class="flex-1 flex flex-col justify-around relative mt-4"></div>
                         </div>
@@ -3301,6 +3337,10 @@
     <input id="progress-import-input" type="file" accept=".json,application/json" class="hidden" onchange="handleProgressImport(event)">
 
     <script src="./challenge-metrics.js"></script>
+    <script src="./practice-core.js"></script>
+    <script src="./practice-log.js"></script>
+    <script src="./practice-lesson.js"></script>
+    <script src="./practice.js"></script>
     <script>
         function cleanAiVerilogCode(text) {
             const raw = String(text || '').trim();
@@ -3362,9 +3402,9 @@
         };
         const aiHdlModeNames = ['数据流', '门级', '行为级'];
         const defineModeGuideText = {
-            '逻辑表达式': '适合从公式直接得到电路与代码',
+            '逻辑表达式': '写出表达式，在右侧填写输出并检查。',
             '电路原理图': '适合拖拽器件并连线',
-            '状态转换图': '适合状态机/时序流程',
+            '状态转换图': '编辑状态与箭头。条件 0、1 对应输入 din，也可以写逻辑条件。',
             '文字描述': '适合先说需求，再让 AI 生成'
         };
         const workflowStepOrder = ['define', 'generate', 'compile', 'simulate'];
@@ -5566,6 +5606,7 @@
         }
 
         function invalidateCompiledDesign(message = '源码已修改，请重新点击“检查代码是否可编译”。') {
+            PracticeWorkspace.invalidate();
             compiledDesign.compileOk = false;
             compiledDesign.sourceHash = '';
             compiledDesign.selectedTop = '';
@@ -5587,6 +5628,7 @@
             const nextTop = select?.value || '';
             compiledDesign.requestedTop = nextTop;
             if (compiledDesign.selectedTop !== nextTop) {
+
                 compiledDesign.compileOk = false;
                 compiledDesign.selectedTop = '';
                 compiledDesign.ports = [];
@@ -5660,7 +5702,7 @@
                 if (data?.toolchain?.ok) {
                     const version = data.toolchain.iverilog?.version || 'iverilog / vvp 已就绪';
                     setBackendStatus('good', version);
-                    if (!compiledDesign.compileOk) setCompiledSummary('先在“功能定义”完成设计；这里会自动生成代码。下一步点击“检查代码是否可编译”。');
+                    if (!compiledDesign.compileOk) setCompiledSummary('先自行编写代码，再点击“检查代码”。');
                 } else {
                     const detail = data?.toolchain?.iverilog?.detail || '未检测到可用的 iverilog / vvp';
                     setBackendStatus('warn', detail);
@@ -5724,64 +5766,15 @@
             updateWaveBlockingHint();
         }
 
-        async function runCompile({ useCurrentHdl = false } = {}) {
-            if (hdlCompileInFlight) return;
-            if (!useCurrentHdl && !ensureDefinitionAndHdlConsistency('编译检查')) return;
-            const sourceCode = getVerilogEditorCode();
-            const code = sourceCode.trim();
-            if (!code) {
-                showToast('请先输入 Verilog 代码', 'info');
-                return;
-            }
-            if (useCurrentHdl) acceptedCurrentHdlCode = sourceCode;
-
-            const topModule = document.getElementById('top-module-select')?.value || '';
-            const buttons = ['btn-run-compile', 'btn-compile-current-hdl'].map(id => document.getElementById(id)).filter(Boolean);
-            const button = document.getElementById(useCurrentHdl ? 'btn-compile-current-hdl' : 'btn-run-compile');
-            const original = button?.innerHTML;
-            hdlCompileInFlight = true;
-            buttons.forEach(item => { item.disabled = true; });
-            if (button) {
-                button.innerHTML = '<i data-lucide="loader-circle" class="w-4 h-4 mr-2 animate-spin"></i> 检查中';
-                lucide.createIcons();
-            }
-            setCompileConsoleEntries([{ tone: 'cyan', text: isCurrentHdlAccepted()
-                ? '正在使用当前 HDL 调用后端 iverilog 编译；编译通过后，仿真也将使用这份代码。'
-                : '正在调用后端 iverilog 做真实编译检查，请稍候...' }]);
-
-            try {
-                await refreshBackendHealth();
-                const result = await callLocalApi('/api/verilog/compile', {
-                    method: 'POST',
-                    body: {
-                        code,
-                        topModule: topModule || undefined
-                    }
-                });
-                if (getVerilogEditorCode() !== sourceCode || (document.getElementById('top-module-select')?.value || '') !== topModule) {
-                    invalidateCompiledDesign('代码或顶层模块在编译期间已修改，请重新编译。');
-                    return;
-                }
-                syncCompiledDesignFromResponse(result);
-                showToast(result.ok ? '真实编译检查完成' : '编译失败', result.ok ? 'success' : 'error');
-            } catch (error) {
-                setCompileConsoleEntries([{ tone: 'red', text: error.message || getBackendConnectionMessage() }]);
-                setCompiledSummary(error.message || getBackendConnectionMessage(), 'text-red-300');
-                showToast('后端不可用', 'error');
-            } finally {
-                hdlCompileInFlight = false;
-                buttons.forEach(item => { item.disabled = false; });
-                if (button) {
-                    button.innerHTML = original;
-                    lucide.createIcons();
-                }
-            }
+        function runCompile() {
+            return PracticeWorkspace.checkCode(true);
         }
 
         async function generateVerilogFromAI() {
             const desc = document.getElementById('text-desc-input').value.trim();
             if (!desc) { showToast('请先输入描述', 'info'); return; }
             const selectedMode = aiHdlModeNames.includes(getSelectedHdlModeName()) ? getSelectedHdlModeName() : '行为级';
+            const context = PracticeLog.context();
             const btn = document.getElementById('btn-ai-generate');
             const orig = btn.innerHTML; btn.innerHTML = '✨ 三种风格生成中...'; btn.disabled = true;
             try {
@@ -5807,6 +5800,7 @@
                     }
                 }));
 
+            if (context !== PracticeLog.context()) return;
                 const successes = results.filter(result => result.ok);
                 const failures = results.filter(result => !result.ok);
                 failures.forEach(result => appendCompileConsoleEntry(`【${result.modeName}】生成失败：${result.message}`, 'red'));
@@ -5824,14 +5818,8 @@
                 const activeResult = successes.find(result => result.modeName === selectedMode) || successes[0];
                 const activeBtn = findHdlModeButton(activeResult.modeName);
                 if (activeBtn) setSegmentedActive('#hdl-mode-group', activeBtn, 'hdl-btn');
-                document.getElementById('verilog-editor').value = activeResult.code;
-                rememberAutoGeneratedHdl(activeResult.modeName, activeResult.code);
-                invalidateCompiledDesign('DeepSeek 已生成三种 HDL 风格，正在自动编译当前风格。');
                 switchTab('tab-verilog');
-                const failSuffix = failures.length ? `，${failures.length} 种失败已写入日志` : '';
-                showToast(`AI 已生成 ${successes.length} 种 HDL 代码，正在编译【${activeResult.modeName}】${failSuffix}`, failures.length ? 'info' : 'ai');
-                await runCompile();
-                appendCompileConsoleEntry(`已保存三种风格中的 ${successes.length} 种；切换 HDL 标签可查看对应 AI 代码。`, 'purple');
+                PracticeWorkspace.reference();
             } catch (e) {
                 const message = e?.message || 'DeepSeek 请求失败';
                 appendCompileConsoleEntry(message, 'red');
@@ -5841,6 +5829,8 @@
         }
 
         async function runAICodeReview() {
+            if (!PracticeWorkspace.readyForCheck()) return;
+            const context = PracticeLog.context();
             const code = document.getElementById('verilog-editor').value.trim();
             if (!code) { showToast('请先输入 Verilog 代码', 'info'); return; }
             const btn = document.getElementById('btn-ai-review');
@@ -5855,16 +5845,15 @@
                     method: 'POST',
                     body: { code }
                 });
-                if (!result?.ok) {
-                    const message = getApiErrorMessage(result, 'DeepSeek 审查失败');
-                    appendCompileConsoleEntry(message, 'red');
-                    showToast(message, 'error');
-                    return;
-                }
+                if (!result?.ok) throw new Error(getApiErrorMessage(result, 'DeepSeek 审查失败'));
+                PracticeLog.record('code','review',result.review,{code},context);
+                if (context !== PracticeLog.context() || code !== getVerilogEditorCode().trim()) return;
                 appendCompileConsoleEntry(`DeepSeek 审查结果：\n${result.review}`, 'purple');
                 showToast('AI 审查完成', 'ai');
             } catch (e) {
                 const message = e?.message || 'DeepSeek 审查失败';
+                PracticeLog.record('code','review',message,{code,status:'error'},context);
+                if (context !== PracticeLog.context() || code !== getVerilogEditorCode().trim()) return;
                 appendCompileConsoleEntry(message, 'red');
                 showToast(message, 'error');
             } finally {
@@ -6011,6 +6000,7 @@
             renderChallengeTab();
             renderChallengeStrip();
             updateAccountUi();
+            await PracticeWorkspace.login(user);
             setAppLocked(false);
             closeAccountMenu();
             document.getElementById('auth-password').value = '';
@@ -6145,6 +6135,7 @@
                 if (!saved && !window.confirm('本页仍有未同步的进度，退出后将丢失这些修改。建议先导出进度备份，是否仍要退出？')) return;
                 try { await window.DcdvAuth?.clearSession(); }
                 catch (error) { showToast(error.message || '退出失败，请检查网络后重试。', 'error'); return; }
+            PracticeWorkspace.logout();
                 currentDcdvUser = null;
                 progressChangeVersion = progressSavedVersion = 0;
                 progressSavePromise = Promise.resolve();
@@ -6225,10 +6216,10 @@
             updateDefineModeGuide();
             toggleDiagramAdvancedPalette(newbieUiState.diagramAdvancedPaletteExpanded);
             toggleDiagramDetailedHelp(newbieUiState.diagramDetailedHelpExpanded);
+            PracticeWorkspace.init();
             renderLogicFormula();
             renderSch();
             initFsmDemo();
-            evaluateSimulation();
             updateRightPanelTable();
             resetMixedSimulation();
             applyViewportTransform('sch');
@@ -6248,7 +6239,7 @@
             const c = document.getElementById('toast-container');
             if(!c) return;
             const t = document.createElement('div'); t.className = `toast toast-${type==='ai'?'ai':type}`;
-            t.innerHTML = `<span>${message}</span>`; c.appendChild(t);
+            t.textContent = message; c.appendChild(t);
             setTimeout(() => t.classList.add('show'), 10);
             setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 300); }, 3000);
         }
@@ -6262,7 +6253,6 @@
             activeDefineModeName = modeName;
             if (previousModeName && previousModeName !== modeName) {
                 invalidateCompiledDesign(`已切换到【${modeName}】功能定义，请重新编译或运行仿真。`);
-                autoSyncHdlMode();
             }
             updateDefineModeGuide();
             if (viewId === 'view-diagram') {
@@ -6360,7 +6350,6 @@
             if (lastDefinedLogicExpression !== val) {
                 lastDefinedLogicExpression = val;
                 invalidateCompiledDesign('逻辑表达式已更新，请重新编译或运行仿真。');
-                autoSyncHdlMode();
             }
             if(!val.trim()) { d.innerHTML = '<span class="text-slate-600">Y = ...</span>'; updateRightPanelTable(); return; }
             const parsed = parseLogicExpressionInput(val);
@@ -6865,7 +6854,6 @@
             }
             invalidateCompiledDesign('逻辑门输入数量已修改，请重新编译 HDL。');
             persistChallengeSchematicDraft();
-            autoSyncHdlMode();
             return true;
         }
 
@@ -6929,7 +6917,6 @@
             comp.label = nextName;
             schState.renamingComp = null;
             invalidateCompiledDesign('电路端口名称已修改，请重新生成或编译 HDL。');
-            autoSyncHdlMode();
             renderSch();
             showToast(`端口名已改为 ${nextName}`, 'success');
             return true;
@@ -7752,7 +7739,7 @@
                 }
             });
 
-            for (let iter = 0; iter < 8; iter++) {
+            for (let iter = 0; iter < Math.max(8, schState.components.length + 1); iter++) {
                 schState.wires.forEach(w => {
                     let outNode = null; let inNode = null;
                     const fromSpec = getGateSpec(schState.components.find(c=>c.id===w.from.compId))?.pins.find(p=>p.id===w.from.pinId);
@@ -7856,82 +7843,8 @@
             return { outVals, nextStates, nets };
         }
 
-        // --- Table Generators ---
         function updateRightPanelTable() {
-            const titleEl = document.getElementById('table-panel-title');
-            const contentEl = document.getElementById('table-panel-content');
-            if(!titleEl || !contentEl) return;
-
-            if (activeDefineModeName === '逻辑表达式') { titleEl.innerText = "实时真值表 (组合逻辑)"; contentEl.innerHTML = generateLogicTableHtml(); }
-            else if (activeDefineModeName === '电路原理图') {
-                const isSeq = schState.components.some(c => ['DFF','COUNTER2','REG2','DIV'].includes(c.type));
-                titleEl.innerText = isSeq ? "状态转移表 (时序逻辑)" : "实时真值表 (组合逻辑)";
-                contentEl.innerHTML = generateSchematicTableHtml(isSeq);
-            }
-            else if (activeDefineModeName === '状态转换图') { titleEl.innerText = "状态转移表 (状态机)"; contentEl.innerHTML = generateFsmTableHtml(); }
-            else { titleEl.innerText = "代码辅助"; contentEl.innerHTML = "<div class='p-8 text-slate-500 text-center'>输入功能描述后，点击下方按钮生成代码。</div>"; }
-        }
-
-        function generateLogicTableHtml() {
-            const parsed = parseLogicExpressionInput(document.getElementById('logic-input').value);
-            const vars = parsed.variables;
-            if(vars.length===0) return "<div class='p-8 text-slate-500 text-center mt-10'>先输入表达式，例如 (~A & B) | C</div>";
-            if(vars.length>6) return "<div class='p-8 text-slate-500 text-center mt-10'>变量过多</div>";
-            let jsExpr = logicExpressionToJs(parsed.expression);
-            let h = `<table class="dcdv-table"><thead><tr>${vars.map(v=>`<th>${escapeHtml(v)}</th>`).join('')}<th class="text-pink-500 border-l border-slate-600">${escapeHtml(parsed.outputName)}</th></tr></thead><tbody>`;
-            for (let i=0; i<(1<<vars.length); i++) {
-                let env = {}; vars.forEach((v, idx) => env[v] = (i>>(vars.length-1-idx))&1);
-                let out = 0; try{ out = new Function(...Object.keys(env), `return (${jsExpr})?1:0;`)(...Object.values(env)); }catch(e){out='-';}
-                h += `<tr>${vars.map(v=>`<td class="val-${env[v]}">${env[v]}</td>`).join('')}<td class="val-${out} font-bold border-l border-slate-700 bg-slate-800/30">${out}</td></tr>`;
-            }
-            return h + '</tbody></table>';
-        }
-
-        function generateSchematicTableHtml(isSeq) {
-            const inputs = schState.components.filter(c => c.type === 'IN').sort((a,b)=>a.label.localeCompare(b.label));
-            const outputs = schState.components.filter(c => c.type === 'OUT').sort((a,b)=>a.label.localeCompare(b.label));
-            let stateBits = [];
-            if (schState.components.some(c => c.type === 'DIV')) {
-                return "<div class='p-8 text-slate-500 text-center mt-10'>当前原理图包含分频器，完整状态空间较大，已切换为仿真驱动模式。可在数模混合仿真页直接观察运行效果。</div>";
-            }
-            if(isSeq) {
-                schState.components.filter(c => ['DFF','COUNTER2','REG2'].includes(c.type)).forEach(c => {
-                    if(c.type==='DFF') stateBits.push({cId:c.id, bit:'Q', l:`${c.type}${c.id}.Q`});
-                    else if (c.type === 'COUNTER2') {
-                        const bits = getCounterBitWidth(c);
-                        for (let i = bits - 1; i >= 0; i--) stateBits.push({cId:c.id, bit:`Q${i}`, l:`${c.type}${c.id}.Q${i}`});
-                    } else {
-                        stateBits.push({cId:c.id, bit:'Q1', l:`${c.type}${c.id}.Q1`});
-                        stateBits.push({cId:c.id, bit:'Q0', l:`${c.type}${c.id}.Q0`});
-                    }
-                });
-            }
-            if(!inputs.length && !outputs.length && !stateBits.length) return "<div class='p-8 text-slate-500 text-center mt-10'>当前还没有电路。先添加输入、逻辑门和输出，再进行连线。</div>";
-            if(inputs.length+stateBits.length > 8) return "<div class='p-8 text-slate-500 text-center mt-10'>为避免卡顿，总变量超过8个时停止预览</div>";
-
-            let h = `<table class="dcdv-table"><thead><tr>`;
-            inputs.forEach(c => h += `<th>${escapeHtml(c.label)}</th>`);
-            stateBits.forEach(sb => h += `<th class="text-purple-400">${escapeHtml(sb.l)}</th>`);
-            if(isSeq) stateBits.forEach(sb => h += `<th class="text-yellow-400 border-l border-slate-600">${escapeHtml(sb.l)}(次态)</th>`);
-            outputs.forEach((c, i) => h += `<th class="text-pink-500 ${!isSeq&&i===0?'border-l border-slate-600':''}">${escapeHtml(c.label)}</th>`);
-            h += `</tr></thead><tbody>`;
-
-            const tVars = inputs.length + stateBits.length;
-            for(let i=0; i<(1<<tVars); i++) {
-                let env = {}; let stateEnv = {};
-                inputs.forEach((c, idx) => env[c.label] = (i >> (tVars-1-idx))&1);
-                stateBits.forEach((sb, idx) => stateEnv[`${sb.cId}_${sb.bit}`] = (i >> (tVars-1-inputs.length-idx))&1);
-                
-                let { outVals, nextStates } = solveSchematic(env, isSeq ? stateEnv : null);
-                
-                h += `<tr>`;
-                inputs.forEach(c => h += `<td class="val-${env[c.label]}">${env[c.label]}</td>`);
-                stateBits.forEach(sb => h += `<td class="val-${stateEnv[`${sb.cId}_${sb.bit}`]} text-purple-400">${stateEnv[`${sb.cId}_${sb.bit}`]}</td>`);
-                if(isSeq) stateBits.forEach(sb => h += `<td class="val-${nextStates[`${sb.cId}_${sb.bit}`]} text-yellow-400 border-l border-slate-700/50">${nextStates[`${sb.cId}_${sb.bit}`]}</td>`);
-                outputs.forEach((c, idx) => h += `<td class="val-${outVals[c.label]} font-bold bg-slate-800/30 ${!isSeq&&idx===0?'border-l border-slate-700/50':''}">${outVals[c.label]}</td>`);
-                h += `</tr>`;
-            }
-            return h + '</tbody></table>';
+            PracticeWorkspace.refresh();
         }
 
         // --- Restored FSM Engine ---
@@ -7993,6 +7906,8 @@
         }
 
         function loadTrafficLightFsmPreset() {
+            document.getElementById('fsm-type').value = 'moore';
+            document.getElementById('fsm-register').checked = false;
             fsmData.presetKey = 'traffic-light-fsm';
             fsmData.idSeed = trafficLightPresetStates.length;
             fsmData.transSeed = trafficLightPresetStates.length;
@@ -8038,7 +7953,7 @@
                 el.className = `fsm-state ${isSelected ? 'selected' : ''} ${isPending ? 'pending' : ''}`;
                 el.style.left = state.x + 'px'; el.style.top = state.y + 'px';
                 el.dataset.id = String(state.id);
-                el.innerText = state.label;
+                el.innerText = state.label + (document.getElementById('fsm-type').value === 'moore' && !fsmData.presetKey ? ' / ' + (state.output || '?') : '');
                 
                 el.onpointerdown = (e) => {
                     e.stopPropagation();
@@ -8109,18 +8024,23 @@
             };
         }
 
+        function fsmVisibleLabel(trans, data) {
+            return data === fsmData && !data.presetKey && document.getElementById('fsm-type').value === 'moore'
+                ? trans.label.split('/')[0] : trans.label;
+        }
         function appendFsmTransitionLabel(layer, trans, geom, data) {
             const ns = 'http://www.w3.org/2000/svg';
             const selected = data.selectedTrans === trans.id;
             const pos = getFsmLabelPosition(trans, geom);
-            const width = Math.max(28, String(trans.label || '').length * 8) + 8;
+            const label = fsmVisibleLabel(trans, data);
+            const width = Math.max(28, label.length * 8) + 8;
             const group = document.createElementNS(ns, 'g');
             group.setAttribute('class', `fsm-label-handle ${selected ? 'selected' : ''}`);
             group.dataset.transId = String(trans.id);
             const title = document.createElementNS(ns, 'title');
             const from = data.states.find(state => state.id === trans.from);
             const to = data.states.find(state => state.id === trans.to);
-            title.textContent = `${from?.label || ''} → ${to?.label || ''}：${trans.label}（拖动调整位置，点击编辑）`;
+            title.textContent = `${from?.label || ''} → ${to?.label || ''}：${label}（拖动调整位置，点击编辑）`;
             group.appendChild(title);
             const bg = document.createElementNS(ns, 'rect');
             bg.setAttribute('class', 'fsm-label-bg');
@@ -8134,7 +8054,7 @@
             text.setAttribute('class', `fsm-label ${selected ? 'selected' : ''}`);
             text.setAttribute('x', pos.x);
             text.setAttribute('y', pos.y + 2);
-            text.textContent = trans.label;
+            text.textContent = label;
             group.appendChild(text);
             group.onpointerdown = event => {
                 if (event.button !== 0 || fsmLabelDrag) return;
@@ -8294,6 +8214,7 @@
         }
 
         function updateFsmEditPanel() {
+            PracticeWorkspace.mooreControls();
             const panel = document.getElementById('fsm-edit-panel');
             const input = document.getElementById('fsm-label-input');
             if(fsmData.selectedState) {
@@ -8301,7 +8222,7 @@
                 if(s) { panel.style.visibility = 'visible'; input.value = s.label; }
             } else if (fsmData.selectedTrans) {
                 const t = fsmData.transitions.find(x => x.id === fsmData.selectedTrans);
-                if(t) { panel.style.visibility = 'visible'; input.value = t.label; }
+                if(t) { panel.style.visibility = 'visible'; input.value = fsmVisibleLabel(t, fsmData); }
             } else { panel.style.visibility = 'hidden'; }
         }
 
@@ -8313,42 +8234,15 @@
             } else if (fsmData.selectedTrans) {
                 clearFsmPresetMarker();
                 const t = fsmData.transitions.find(x => x.id === fsmData.selectedTrans);
-                if(t) t.label = val;
+                if(t) {
+                    const output = t.label.split('/')[1];
+                    t.label = document.getElementById('fsm-type').value === 'moore'
+                        ? val.split('/')[0] + (output === undefined ? '' : '/' + output) : val;
+                }
             }
             renderFsm(); 
         }
 
-        function generateFsmTableHtml() {
-            if (fsmData.transitions.length === 0) return "<div class='p-8 text-slate-500 text-center mt-10'>暂无状态转换路径<br><span class='text-xs mt-2 block'>请在画布上连接状态节点以生成状态表</span></div>";
-
-            let html = `<table class="dcdv-table">
-                <thead>
-                    <tr><th>当前状态</th><th>转移条件</th><th>下一状态</th><th class="border-l border-slate-600">输出</th></tr>
-                </thead>
-                <tbody>`;
-            
-            fsmData.transitions.forEach(t => {
-                const sFrom = fsmData.states.find(s => s.id === t.from);
-                const sTo = fsmData.states.find(s => s.id === t.to);
-                if(!sFrom || !sTo) return;
-                
-                let cond = t.label; let out = '-';
-                if (t.label.includes('/')) {
-                    const parts = t.label.split('/');
-                    cond = parts[0].trim(); out = parts[1].trim();
-                }
-                
-                html += `<tr>
-                    <td class="text-cyan-300 font-bold">${sFrom.label}</td>
-                    <td class="text-yellow-400">${cond}</td>
-                    <td class="text-cyan-300 font-bold">${sTo.label}</td>
-                    <td class="text-pink-400 font-bold bg-slate-800/30 border-l border-slate-700/50">${out}</td>
-                </tr>`;
-            });
-            
-            html += `</tbody></table>`;
-            return html;
-        }
 
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
@@ -8547,6 +8441,7 @@
             let gateInsts = gates.map((c, i) => {
                 const spec = getGateSpec(c);
                 if(!spec) return `    // Unknown gate type: ${c.type}`;
+                if (PracticeLesson.seqType(c)) return PracticeLesson.registerHdl(c, pinConnections, netNames);
                 
                 if (c.type === 'MUX') {
                     let selBits = c.params?.selBits || 1; let dataBits = 1 << selBits;
@@ -9189,7 +9084,8 @@
 
         function handleVerilogEditorInput() {
             acceptedCurrentHdlCode = null;
-            invalidateCompiledDesign('源码已修改；手工代码请点击“使用当前 HDL 编译”。');
+            invalidateCompiledDesign('已修改草稿，请重新检查或仿真。');
+            PracticeWorkspace.codeChanged();
         }
 
         function getCurrentDefineSourceSignature() {
@@ -9274,92 +9170,12 @@
             return parseHdlModeName(activeBtn?.textContent || '') || lastAutoGeneratedHdl.modeName || getPreferredHdlModeForDefineMode(activeDefineModeName);
         }
 
-        function syncHdlFromCurrentDefinition(force = false, options = {}) {
-            if (activeDefineModeName === '文字描述') return false;
-            const modeName = options.modeName || getSelectedHdlModeName();
-            const targetBtn = findHdlModeButton(modeName) || findHdlModeButton(getPreferredHdlModeForDefineMode(activeDefineModeName));
-            if (!targetBtn) return false;
-            if (!canAutoOverwriteHdlEditor(document.getElementById('verilog-editor'), force) && !force) return false;
-            switchHdlMode(targetBtn, parseHdlModeName(targetBtn.textContent || '') || modeName, { silent: !!options.silent });
-            return true;
-        }
-
-        function ensureDefinitionAndHdlConsistency(actionLabel) {
-            if (isCurrentHdlAccepted()) return true;
-            if (activeDefineModeName === '文字描述') return true;
-            const editorCode = getVerilogEditorCode().trim();
-            const modeName = getSelectedHdlModeName();
-            const expectedCode = generateDynamicVerilog(modeName).trim();
-
-            if (!editorCode) {
-                syncHdlFromCurrentDefinition(true, { silent: true, modeName });
-                return true;
-            }
-
-            if (editorCode === expectedCode) {
-                rememberAutoGeneratedHdl(modeName, expectedCode);
-                return true;
-            }
-
-            if (canAutoOverwriteHdlEditor(document.getElementById('verilog-editor'))) {
-                syncHdlFromCurrentDefinition(true, { silent: true, modeName });
-                appendCompileConsoleEntry(`检测到功能定义已更新，已在${actionLabel}前自动刷新 HDL 代码。`, 'cyan');
-                return true;
-            }
-
-            const mismatchMessage = `当前【${activeDefineModeName}】与 HDL 编辑器内容不一致，尚未执行${actionLabel}。保留手工代码请点击“使用当前 HDL 编译”；重新生成请点击上方 HDL 方式按钮（将覆盖编辑器内容）。`;
-            setCompiledSummary(mismatchMessage, 'text-amber-300');
-            appendCompileConsoleEntry(mismatchMessage, 'amber');
-            showToast('保留手工代码请点击“使用当前 HDL 编译”', 'info');
-            switchTab('tab-verilog');
-            return false;
-        }
-
-        function switchHdlMode(btn, modeName, options = {}) {
-            const { silent = false } = options;
+        function switchHdlMode(btn) {
             setSegmentedActive('#hdl-mode-group', btn, 'hdl-btn');
-            if (modeName === '文字描述') { showToast('请直接在“文字描述”界面点击 ✨AI 生成按钮', 'info'); return; }
-
-            if (activeDefineModeName === '文字描述') {
-                const editor = document.getElementById('verilog-editor');
-                const cachedCode = getCachedAiHdlCode(modeName);
-                if (cachedCode) {
-                    editor.value = cachedCode;
-                    rememberAutoGeneratedHdl(modeName, cachedCode);
-                    invalidateCompiledDesign(`已切换到 AI 生成的【${modeName}】代码，请重新编译。`);
-                    if (!silent) showToast(`已切换到 AI 生成的【${modeName}】代码`, 'ai');
-                } else {
-                    rememberAutoGeneratedHdl(modeName, editor.value || '');
-                    setCompiledSummary(`当前文字描述还没有【${modeName}】AI 代码。已保留当前编辑器内容；点击“✨ 让 AI 根据上方描述生成 Verilog 代码”可生成该风格。`, 'text-amber-300');
-                    if (!silent) showToast(`已保留当前代码；可点击 AI 生成【${modeName}】版本`, 'info');
-                }
-                return;
-            }
-
-            const editor = document.getElementById('verilog-editor');
-            const generatedCode = generateDynamicVerilog(modeName);
-            editor.value = generatedCode;
-            rememberAutoGeneratedHdl(modeName, generatedCode);
-            invalidateCompiledDesign(`已切换到【${modeName}】代码视图，请重新编译。`);
-            if (!silent) {
-                showToast(`已基于【${modeName}】实时生成 HDL 代码`, 'info');
-                appendCompileConsoleEntry(`已根据当前设计生成【${modeName}】Verilog 代码。下一步请执行真实编译检查。`, 'slate');
-            }
-        }
-
-        function autoSyncHdlMode(force = false) {
-            const editor = document.getElementById('verilog-editor');
-            const targetHdlMode = getPreferredHdlModeForDefineMode(activeDefineModeName);
-            const targetBtn = findHdlModeButton(targetHdlMode);
-            if (!targetBtn || activeDefineModeName === '文字描述') return;
-            if (!canAutoOverwriteHdlEditor(editor, force)) return;
-            switchHdlMode(targetBtn, targetHdlMode, { silent: true });
+            PracticeWorkspace.styleChanged();
         }
 
         let waveData = { steps: 16, stepNs: 10, signals: [] };
-        let waveBackendSimulationTimer = null;
-        let waveBackendSimulationInFlight = false;
-        let waveBackendSimulationQueued = false;
 
         function useCompiledVerilogWaveModel() {
             return compiledDesign.ports.length > 0 && (compiledDesign.compileOk || !!compiledDesign.selectedTop);
@@ -9374,9 +9190,7 @@
 
         function updateWaveStepNs(value) {
             waveData.stepNs = Math.max(1, parseInt(value, 10) || 10);
-            markWaveStimulusChanged();
-            renderWaveTimeline();
-            generateTestbenchCode();
+            PracticeWorkspace.waveChanged();
         }
 
         function getDefaultWaveValue(width) {
@@ -9409,11 +9223,12 @@
         }
 
         function formatWaveValue(signal, value) {
+            if (value == null || !String(value).trim()) return '—';
             const width = signalBitWidth(signal);
-            if (width === 1) return (value === 1 || value === '1') ? '1' : '0';
+            if (width === 1) return /^[01xz]$/i.test(String(value)) ? String(value) : '—';
             const raw = String(value ?? '').trim();
             if (/[xz]/i.test(raw)) return raw.toLowerCase();
-            const parsed = tryParseWaveBigInt(value, signal);
+            const parsed = signal.kind === 'out' && /^[01]+$/.test(raw) ? BigInt('0b' + raw) : tryParseWaveBigInt(value, signal);
             if (parsed == null) return raw || '0';
             if (signal.radix === 'bin') return parsed.toString(2).padStart(width, '0').slice(-width);
             if (signal.radix === 'hex') {
@@ -9428,40 +9243,8 @@
             return { name, kind, width, radix, values };
         }
 
-        function canUseDefinitionWavePreview() {
-            if (isCurrentHdlAccepted()) return false;
-            if (!['逻辑表达式', '电路原理图'].includes(activeDefineModeName)) return false;
-            const editorCode = getVerilogEditorCode().trim();
-            if (!editorCode) return true;
-            return editorCode === lastAutoGeneratedHdl.code;
-        }
-
-        function markWaveStimulusChanged() {
-            if (!useCompiledVerilogWaveModel()) return;
-            compiledDesign.generatedTestbench = '';
-            compiledDesign.runtimeLog = '';
-            compiledDesign.outputs = [];
-            waveData.signals
-                .filter(sig => sig.kind === 'out')
-                .forEach(sig => {
-                    sig.values = Array.from({ length: waveData.steps }, () => getDefaultWaveValue(sig.width));
-                });
-            setCompiledSummary('输入或步长已更新，正在按当前 HDL 重新仿真。', 'text-cyan-300');
-            setWaveRefreshStatus('输入已变化，等待真实仿真...', 'text-xs text-amber-300');
-        }
-
         function refreshWaveAfterInputEdit() {
-            if (useCompiledVerilogWaveModel()) {
-                markWaveStimulusChanged();
-                if (canUseDefinitionWavePreview()) {
-                    evaluateSimulation();
-                } else {
-                    renderWaveformUI();
-                    scheduleWaveBackendSimulation();
-                }
-                return;
-            }
-            evaluateSimulation();
+            PracticeWorkspace.waveChanged();
         }
 
         function syncWaveData() {
@@ -9494,104 +9277,11 @@
                         return signal;
                     })
                 ];
-            } else {
-                let inputNames = []; let outputNames = [];
-                if (activeDefineModeName === '逻辑表达式') {
-                    const parsed = parseLogicExpressionInput(document.getElementById('logic-input').value || '0');
-                    inputNames = parsed.variables;
-                    outputNames = [parsed.outputName];
-                } else if (activeDefineModeName === '电路原理图') {
-                    inputNames = schState.components.filter(c => c.type === 'IN').map(c => c.label);
-                    outputNames = schState.components.filter(c => c.type === 'OUT').map(c => c.label);
-                } else {
-                    inputNames = ['clk', 'rst', 'din']; outputNames = ['state_out'];
-                }
-                if (inputNames.length === 0) inputNames = ['A'];
-                if (outputNames.length === 0) outputNames = ['Y'];
-                nextSignals = [
-                    ...inputNames.map(name => createWaveSignal({ name, kind: 'in', width: 1, radix: 'bin' }, signalLookup.get(`in:${name}`))),
-                    ...outputNames.map(name => createWaveSignal({ name, kind: 'out', width: 1, radix: 'bin' }, signalLookup.get(`out:${name}`)))
-                ];
             }
 
             waveData.signals = nextSignals;
         }
 
-        function evaluateSimulation() {
-            syncWaveData();
-            if (useCompiledVerilogWaveModel() && !canUseDefinitionWavePreview()) {
-                renderWaveformUI();
-                scheduleWaveBackendSimulation();
-                return;
-            }
-
-            const inputs = waveData.signals.filter(s => s.kind === 'in');
-            const outputs = waveData.signals.filter(s => s.kind === 'out');
-
-            for (let step = 0; step < waveData.steps; step++) {
-                let env = {}; inputs.forEach(s => { env[s.name] = s.values[step]; });
-
-                if (activeDefineModeName === '逻辑表达式') {
-                    const parsed = parseLogicExpressionInput(document.getElementById('logic-input').value || '0');
-                    let jsExpr = logicExpressionToJs(parsed.expression);
-                    let val = 0;
-                    try {
-                        let keys = Object.keys(env); let vals = Object.values(env);
-                        let func = new Function(...keys, `return (${jsExpr}) ? 1 : 0;`);
-                        val = func(...vals);
-                    } catch(e) {}
-                    outputs.forEach(s => s.values[step] = val);
-
-                } else if (activeDefineModeName === '电路原理图') {
-                    let nets = {};
-                    schState.components.filter(c => c.type === 'IN').forEach(c => { nets[`${c.id}_Y`] = env[c.label] || 0; });
-                    for(let iter=0; iter<8; iter++) {
-                        schState.wires.forEach(w => {
-                            let outNode = null; let inNode = null;
-                            const fromSpec = getGateSpec(schState.components.find(c=>c.id===w.from.compId))?.pins.find(p=>p.id===w.from.pinId);
-                            const toSpec = getGateSpec(schState.components.find(c=>c.id===w.to.compId))?.pins.find(p=>p.id===w.to.pinId);
-                            if (fromSpec?.dir === 'out' && toSpec?.dir === 'in') { outNode = w.from; inNode = w.to; }
-                            else if (fromSpec?.dir === 'in' && toSpec?.dir === 'out') { outNode = w.to; inNode = w.from; }
-                            if (outNode && inNode) { nets[`${inNode.compId}_${inNode.pinId}`] = nets[`${outNode.compId}_${outNode.pinId}`] || 0; }
-                        });
-                        schState.components.forEach(c => {
-                            if (isVariableInputGate(c)) nets[`${c.id}_Y`] = evaluateVariableInputGate(c, nets);
-                            if (c.type === 'NOT') nets[`${c.id}_Y`] = (nets[`${c.id}_A`] ? 0 : 1);
-                            if (c.type === 'XOR') nets[`${c.id}_Y`] = (nets[`${c.id}_A`] ^ nets[`${c.id}_B`]) ? 1 : 0;
-                            if (c.type === 'XNOR') nets[`${c.id}_Y`] = ((nets[`${c.id}_A`] ^ nets[`${c.id}_B`]) ? 0 : 1);
-                            
-                            if (c.type === 'MUX') {
-                                let selBits = c.params?.selBits || 1; let selVal = 0;
-                                for(let i=0; i<selBits; i++) if(nets[`${c.id}_S${i}`]) selVal |= (1<<i);
-                                nets[`${c.id}_Y`] = nets[`${c.id}_D${selVal}`] || 0;
-                            }
-                            if (c.type === 'DEC') {
-                                let inBits = c.params?.inBits || 1; let outBits = 1<<inBits; let inVal = 0;
-                                for(let i=0; i<inBits; i++) if(nets[`${c.id}_A${i}`]) inVal |= (1<<i);
-                                for(let i=0; i<outBits; i++) nets[`${c.id}_Y${i}`] = (i === inVal) ? 1 : 0;
-                            }
-                            if (c.type === 'COMP') {
-                                let bits = c.params?.bits || 1; let valA = 0, valB = 0;
-                                for(let i=0; i<bits; i++) {
-                                    if(nets[`${c.id}_A${i}`]) valA |= (1<<i);
-                                    if(nets[`${c.id}_B${i}`]) valB |= (1<<i);
-                                }
-                                nets[`${c.id}_EQ`] = (valA === valB) ? 1 : 0;
-                                nets[`${c.id}_GT`] = (valA > valB) ? 1 : 0;
-                                nets[`${c.id}_LT`] = (valA < valB) ? 1 : 0;
-                            }
-                        });
-                    }
-                    outputs.forEach(s => {
-                        let outComp = schState.components.find(c => c.type === 'OUT' && c.label === s.name);
-                        s.values[step] = outComp ? (nets[`${outComp.id}_A`] || 0) : 0;
-                    });
-                } else {
-                    outputs.forEach(s => s.values[step] = Math.round(Math.random()));
-                }
-            }
-            renderWaveformUI();
-        }
 
         function renderWaveTimeline() {
             const timeline = document.getElementById('wave-timeline');
@@ -9607,12 +9297,13 @@
             let pts = []; let areas = '';
             for(let i=0; i<waveData.steps; i++) {
                 const rawValue = sig.values[i];
-                const bit = (rawValue === 1 || rawValue === '1') ? 1 : 0;
+                const bit = String(rawValue);
                 const nextRaw = i < waveData.steps - 1 ? sig.values[i + 1] : rawValue;
-                const nextBit = (nextRaw === 1 || nextRaw === '1') ? 1 : 0;
-                const y = bit ? 10 : 35;
-                const ny = nextBit ? 10 : 35;
+                const nextBit = String(nextRaw);
+                const y = bit === '1' ? 10 : bit === '0' ? 35 : 22;
+                const ny = nextBit === '1' ? 10 : nextBit === '0' ? 35 : 22;
                 const x0 = i * sw; const x1 = (i + 1) * sw;
+                if (y === 22) areas += `<text x="${x0+32}" y="16" fill="#fbbf24" font-size="14">${escapeHtml(formatWaveValue(sig,rawValue))}</text>`;
                 if (i === 0) pts.push(`${x0},${y}`);
                 pts.push(`${x1},${y}`);
                 if (i < waveData.steps - 1 && y !== ny) pts.push(`${x1},${ny}`);
@@ -9628,9 +9319,9 @@
             return `<div class="wave-bus-track">${Array.from({ length: waveData.steps }, (_, index) => {
                 const formatted = escapeHtml(formatWaveValue(sig, sig.values[index]));
                 if (sig.kind === 'in') {
-                    return `<div class="wave-bus-cell"><input class="wave-bus-input" value="${formatted}" onchange="updateWaveBusValue(${sIdx}, ${index}, this.value)"></div>`;
+                    return `<div class="wave-bus-cell"><input class="wave-bus-input" value="${escapeHtml(formatted)}" onchange="updateWaveBusValue(${sIdx}, ${index}, this.value)"></div>`;
                 }
-                return `<div class="wave-bus-cell">${formatted}</div>`;
+                return `<div class="wave-bus-cell">${escapeHtml(formatted)}</div>`;
             }).join('')}</div>`;
         }
 
@@ -9703,6 +9394,7 @@
                     <div class="flex-1 h-full relative overflow-hidden">${track}</div>
                 </div>`;
             }).join('');
+            PracticeWorkspace.paintComparison(container);
             generateTestbenchCode();
         }
 
@@ -9785,95 +9477,8 @@
             document.getElementById(viewId).classList.remove('hidden');
         }
 
-        function scheduleWaveBackendSimulation(delayMs = 250) {
-            if (!useCompiledVerilogWaveModel() || canUseDefinitionWavePreview()) return;
-            if (activeTopTabId !== 'tab-wave') return;
-            clearTimeout(waveBackendSimulationTimer);
-            setWaveRefreshStatus('真实仿真排队中...', 'text-xs text-amber-300');
-            waveBackendSimulationTimer = setTimeout(() => {
-                runSimulation({ automatic: true });
-            }, delayMs);
-        }
-
-        async function runSimulation(options = {}) {
-            const { automatic = false } = options;
-            if (waveBackendSimulationInFlight) {
-                if (automatic) waveBackendSimulationQueued = true;
-                return;
-            }
-            if (!ensureDefinitionAndHdlConsistency('运行仿真')) return;
-            if (isCurrentHdlAccepted() && !compiledDesign.compileOk) {
-                await runCompile();
-                if (!compiledDesign.compileOk) return;
-            }
-            if (!useCompiledVerilogWaveModel()) {
-                evaluateSimulation();
-                setWaveRefreshStatus('波形已按定义实时刷新');
-                if (!automatic) showToast('仿真刷新完毕', 'success');
-                return;
-            }
-
-            const code = getVerilogEditorCode().trim();
-            if (!code) {
-                setWaveRefreshStatus('请先输入 Verilog 代码', 'text-xs text-amber-300');
-                if (!automatic) showToast('请先输入 Verilog 代码', 'info');
-                return;
-            }
-
-            if (!compiledDesign.compileOk) {
-                setWaveRefreshStatus('正在先执行编译检查...', 'text-xs text-amber-300');
-                await runCompile();
-                if (!compiledDesign.compileOk) return;
-            }
-
-            const button = document.getElementById('btn-run-simulation');
-            const original = button?.innerHTML;
-            if (button) {
-                button.disabled = true;
-                button.innerHTML = '<i data-lucide="loader-circle" class="w-4 h-4 mr-2 animate-spin"></i> 仿真中';
-                lucide.createIcons();
-            }
-            waveBackendSimulationInFlight = true;
-            setWaveRefreshStatus('正在调用真实仿真...', 'text-xs text-amber-300');
-            appendCompileConsoleEntry('正在调用 vvp 运行真实仿真并回填波形...', 'cyan');
-
-            try {
-                const result = await callLocalApi('/api/verilog/simulate', {
-                    method: 'POST',
-                    body: {
-                        code,
-                        topModule: document.getElementById('top-module-select')?.value || compiledDesign.selectedTop,
-                        sourceHash: compiledDesign.sourceHash,
-                        stepNs: waveData.stepNs,
-                        signals: serializeWaveSignalsForBackend()
-                    }
-                });
-                syncCompiledDesignFromResponse(result, { fromSimulation: true });
-                if (!result.ok) {
-                    setWaveRefreshStatus('真实仿真失败', 'text-xs text-red-300');
-                    if (!automatic) showToast('仿真失败', 'error');
-                    return;
-                }
-                mergeSimulationOutputs(result.outputs || []);
-                renderWaveformUI();
-                setWaveRefreshStatus('真实仿真完成，输出已回填', 'text-xs text-emerald-300');
-                if (!automatic) showToast('真实仿真完成', 'success');
-            } catch (error) {
-                appendCompileConsoleEntry(error.message || getBackendConnectionMessage(), 'red');
-                setWaveRefreshStatus('真实仿真失败：后端不可用', 'text-xs text-red-300');
-                if (!automatic) showToast('仿真失败', 'error');
-            } finally {
-                waveBackendSimulationInFlight = false;
-                if (button) {
-                    button.disabled = false;
-                    button.innerHTML = original;
-                    lucide.createIcons();
-                }
-                if (waveBackendSimulationQueued) {
-                    waveBackendSimulationQueued = false;
-                    scheduleWaveBackendSimulation();
-                }
-            }
+        function runSimulation() {
+            return PracticeWorkspace.simulate();
         }
 
         /* =========================
@@ -10241,7 +9846,6 @@
                 pauseMixedSimulation();
                 loadTrafficLightFsmPreset();
                 activateDefineMode('状态转换图', 'view-fsm');
-                autoSyncHdlMode(true);
                 buildTrafficLightMixedDemo();
                 document.getElementById('mixed-dt').value = '0.1';
                 document.getElementById('mixed-duration').value = '35';
@@ -11346,7 +10950,7 @@ endmodule`;
                 throw new Error('幅值范围为 0–2500 mV，且偏置 ± 幅值必须位于 0–5000 mV。');
             }
             if (normalize(code) !== normalize(generateDdsSignalGeneratorPresetHdl())) {
-                throw new Error('此案例支持修改顶部四个参数及注释；修改电路逻辑请到「Verilog代码生成」进行编译仿真。');
+                throw new Error('此案例支持修改顶部四个参数及注释；修改电路逻辑请到「Verilog 代码」进行编译仿真。');
             }
             return config;
         }
@@ -12693,7 +12297,7 @@ endmodule`;
             document.getElementById('fpga-hdl-title').textContent = `${comp.label} · HDL ${dds ? '编辑器' : '源码'}`;
             document.getElementById('fpga-hdl-subtitle').textContent = dds
                 ? '修改顶部参数，保存后重新生成 DAC 与 PWM RC 波形。'
-                : `${comp.params.sourceMode || '项目'} · ${getMixedPins(comp).length} 个引脚 · 在「Verilog代码生成」页编辑后同步 FPGA。`;
+                : `${comp.params.sourceMode || '项目'} · ${getMixedPins(comp).length} 个引脚 · 在「Verilog 代码」页编辑后同步 FPGA。`;
             document.getElementById('fpga-hdl-file').textContent = dds ? 'dds_signal_generator_top.v' : 'fpga_core.v';
             document.getElementById('fpga-hdl-apply').hidden = !dds;
             document.getElementById('fpga-hdl-save-hint').textContent = dds ? 'Ctrl / ⌘ + S 保存并应用 · 保存项目可保留代码' : '此处显示当前封装的 HDL 源码';
@@ -12747,7 +12351,7 @@ endmodule`;
                     feedback.textContent = isLegacyDdsHdl(editor.value) ? '这是旧版只读案例代码。点击「使用可配置模板」升级后，即可修改参数。' : error.message;
                     document.getElementById('fpga-hdl-apply').disabled = true;
                 }
-            } else feedback.textContent = '源码预览 · 可复制代码到「Verilog代码生成」页编辑和编译。';
+            } else feedback.textContent = '源码预览 · 可复制代码到「Verilog 代码」页编辑和编译。';
             updateFpgaEditorCursor();
             syncFpgaEditorScroll();
         }
@@ -13625,11 +13229,12 @@ function updateMixedReadouts() {
         const tabs = ['tab-define', 'tab-verilog', 'tab-wave', 'tab-mixed', 'tab-challenge'];
         function switchTab(tId) {
             challengeMetrics.pause();
+            PracticeWorkspace.navigate(tId, activeTopTabId);
             activeTopTabId = tId;
             syncChallengeMetrics();
             document.querySelectorAll('.tab-btn').forEach(b => {
                 b.classList.remove('active');
-                if (b.getAttribute('onclick').includes(tId)) b.classList.add('active');
+                if (b.getAttribute('onclick').includes(['tab-verilog','tab-wave'].includes(tId) ? 'tab-define' : tId)) b.classList.add('active');
             });
 
             tabs.forEach(id => {
@@ -13644,8 +13249,7 @@ function updateMixedReadouts() {
                 }
             });
 
-            if (tId === 'tab-wave') evaluateSimulation();
-            if (tId === 'tab-verilog') autoSyncHdlMode();
+            if (tId === 'tab-wave') PracticeWorkspace.openWave();
             if (tId === 'tab-challenge') {
                 renderChallengeTab();
                 renderChallengeStrip();
