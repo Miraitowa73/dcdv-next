@@ -59,7 +59,7 @@ function gradeFixture() {
     compiledDesign: { backend: { toolchain: { ok: true } } }, refreshBackendHealth: async () => {},
     compileChallengeHdl: async () => ({ ok: true }), getChallengeSimulationTopModule: () => 'custom_logic',
     callLocalApi: async () => ({ ok: true, outputs: [] }), buildChallengeSignals: () => [], compareChallengeOutputs: () => ['wrong'],
-    saveChallengeProgress() {}, renderChallengeTab() {}, renderChallengeStrip() {}, showToast() {}, getBackendConnectionMessage: () => 'offline'
+    saveChallengeProgress() {}, renderChallengeTab() {}, showToast() {}, getBackendConnectionMessage: () => 'offline'
   });
   vm.runInContext(html.slice(html.indexOf('        async function gradeCurrentChallenge()'), html.indexOf('        function readUiBool(')), context);
   return { ...f, context, key };

@@ -33,11 +33,23 @@ test('migration is explicit, defaults to keeping original data, and local static
   assert.match(html, /href="\.\.\/DCDV\.html"/);
   assert.equal(resolvePublicStaticPath(root, '/cloud-test/'), path.join(root, 'cloud-test/index.html'));
   for (const file of ['auth-local.js', 'account-config.js', 'practice-core.js', 'practice-lesson.js',
-    'practice-history.js', 'practice.js', 'practice-log.js', 'practice.css']) {
+    'practice-history.js', 'practice.js', 'practice-log.js', 'practice.css', 'logic-preview.js']) {
     assert.equal(resolvePublicStaticPath(root, `/cloud-test/${file}`), path.join(root, 'cloud-test', file));
   }
   assert.equal(resolvePublicStaticPath(root, '/cloud-test/private.json'), null);
   for (const match of html.matchAll(/(?:src|href)="((?:\.\/|\.\.\/)[^"]+)"/g)) {
-    assert.ok(fs.existsSync(path.resolve(root, 'cloud-test', match[1])), `Missing asset: ${match[1]}`);
+    const file = match[1].split(/[?#]/)[0];
+    assert.ok(fs.existsSync(path.resolve(root, 'cloud-test', file)), `Missing asset: ${match[1]}`);
   }
+});
+
+test('the gate preview uses the practice expression tree and the challenge has its own submit control', () => {
+  const { expression } = require('../cloud-test/practice-core');
+  assert.deepEqual(expression('(~A & B) | C').root, {
+    op: '|', a: { op: '&', a: { op: '~', a: { name: 'A' } }, b: { name: 'B' } }, b: { name: 'C' }
+  });
+  assert.match(html, /id="gate-preview"/);
+  assert.match(html, /LogicDrawing\.preview\(val\)/);
+  assert.doesNotMatch(html, /newbie-flow-shell|推荐流程/);
+  assert.match(html, /onclick="gradeCurrentChallenge\(\)">提交当前小关/);
 });

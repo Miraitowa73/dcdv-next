@@ -50,7 +50,7 @@ const PracticeCore = (() => {
       lines.push('    wire '+net+';\n    '+gates[node.op]+' ('+[net,...args].join(', ')+');');
       return net;
     }
-    return { names:[...names].sort(),evaluate,emit };
+    return { names:[...names].sort(),evaluate,emit,root };
   }
   function logic(text,name) {
     const tree=expression(text), inputs=tree.names;

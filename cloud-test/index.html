@@ -151,102 +151,6 @@
             color: #f8fafc;
             box-shadow: 0 8px 18px rgba(2,6,23,0.25), inset 0 1px 0 rgba(255,255,255,0.05);
         }
-        .workflow-bar {
-            background: rgba(15, 23, 42, 0.72);
-            backdrop-filter: blur(18px);
-            border: 1px solid rgba(148, 163, 184, 0.12);
-            border-radius: 1.25rem;
-            padding: 14px 18px;
-            box-shadow: 0 16px 36px rgba(2, 6, 23, 0.26);
-        }
-        .workflow-bar-head {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            margin-bottom: 12px;
-        }
-        .workflow-overline {
-            font-size: 10px;
-            letter-spacing: 0.22em;
-            text-transform: uppercase;
-            color: #67e8f9;
-        }
-        .workflow-title {
-            font-size: 14px;
-            color: #e2e8f0;
-            font-weight: 600;
-            line-height: 1.5;
-        }
-        .workflow-dismiss {
-            border: 1px solid rgba(71, 85, 105, 0.9);
-            background: rgba(15, 23, 42, 0.72);
-            color: #94a3b8;
-            border-radius: 999px;
-            padding: 7px 12px;
-            font-size: 12px;
-            transition: all .18s ease;
-        }
-        .workflow-dismiss:hover {
-            color: #e2e8f0;
-            border-color: rgba(34, 211, 238, 0.45);
-        }
-        .workflow-steps {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
-        .workflow-step {
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-            padding: 9px 14px;
-            border-radius: 999px;
-            border: 1px solid rgba(71, 85, 105, 0.82);
-            background: rgba(15, 23, 42, 0.72);
-            color: #cbd5e1;
-            transition: all .18s ease;
-        }
-        .workflow-step.upcoming {
-            opacity: 0.66;
-        }
-        .workflow-step.current {
-            border-color: rgba(34, 211, 238, 0.48);
-            background: linear-gradient(90deg, rgba(8, 145, 178, 0.22), rgba(15, 23, 42, 0.92));
-            color: #ecfeff;
-            box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.12);
-        }
-        .workflow-step.completed {
-            border-color: rgba(16, 185, 129, 0.35);
-            background: rgba(6, 78, 59, 0.32);
-            color: #d1fae5;
-        }
-        .workflow-step-index {
-            width: 24px;
-            height: 24px;
-            border-radius: 999px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 12px;
-            font-weight: 700;
-            background: rgba(30, 41, 59, 0.95);
-            color: #94a3b8;
-        }
-        .workflow-step.current .workflow-step-index {
-            background: #22d3ee;
-            color: #082f49;
-        }
-        .workflow-step.completed .workflow-step-index {
-            background: rgba(16, 185, 129, 0.22);
-            color: #a7f3d0;
-        }
-        .challenge-strip {
-            margin-top: 12px;
-            border-top: 1px solid rgba(148, 163, 184, 0.12);
-            padding-top: 12px;
-        }
         .challenge-card {
             border: 1px solid rgba(148, 163, 184, 0.12);
             background: rgba(15, 23, 42, 0.72);
@@ -925,8 +829,7 @@
         .wire-path.selected { stroke: #f59e0b; filter: drop-shadow(0 0 5px rgba(245,158,11,0.8)); }
         .wire-hit { fill: none; stroke: transparent; stroke-width: 15; cursor: pointer; pointer-events: auto; }
         .wire-preview { fill: none; stroke: #cbd5e1; stroke-width: 2; stroke-dasharray: 6 6; pointer-events: none; }
-        .gate-symbol-svg, .mixed-symbol-svg { width: 100%; height: 100%; }
-        .gate-symbol-svg path, .gate-symbol-svg line, .gate-symbol-svg circle,
+        .mixed-symbol-svg { width: 100%; height: 100%; }
         .mixed-symbol-svg path, .mixed-symbol-svg line, .mixed-symbol-svg circle {
             stroke: #e2e8f0;
             stroke-width: 2.2;
@@ -2596,7 +2499,7 @@
         .cloud-test-back { display: inline-block; color: #67e8f9; font-size: .8rem; margin-bottom: 1.5rem; }
         .cloud-test-back:hover { text-decoration: underline; }
     </style>
-    <link rel="stylesheet" href="./practice.css">
+    <link rel="stylesheet" href="./practice.css?v=logic-20261215">
 </head>
 <body class="auth-locked flex w-screen selection:bg-cyan-500 selection:text-white" onload="initApp()">
 
@@ -2758,37 +2661,6 @@
             <div id="practice-detail-body"></div>
         </dialog>
 
-        <div id="newbie-flow-shell" class="px-6 pt-4 pb-2 shrink-0">
-            <div class="workflow-bar">
-                <div class="workflow-bar-head">
-                    <div>
-                        <div class="workflow-overline">推荐流程</div>
-                        <div class="workflow-title">先定义功能 -&gt; 再编写代码 -&gt; 再编译检查 -&gt; 最后运行仿真</div>
-                    </div>
-                    <button type="button" class="workflow-dismiss" onclick="dismissNewbieHints()">隐藏提示</button>
-                </div>
-                <div id="workflow-steps" class="workflow-steps">
-                    <div class="workflow-step" data-step="define">
-                        <span class="workflow-step-index">1</span>
-                        <span>定义功能</span>
-                    </div>
-                    <div class="workflow-step" data-step="generate">
-                        <span class="workflow-step-index">2</span>
-                        <span>编写代码</span>
-                    </div>
-                    <div class="workflow-step" data-step="compile">
-                        <span class="workflow-step-index">3</span>
-                        <span>编译检查</span>
-                    </div>
-                    <div class="workflow-step" data-step="simulate">
-                        <span class="workflow-step-index">4</span>
-                        <span>运行仿真</span>
-                    </div>
-                </div>
-                <div id="challenge-strip" class="challenge-strip hidden"></div>
-            </div>
-        </div>
-
         <div class="flex-1 overflow-hidden relative min-h-0">
             <section id="class-picker" aria-labelledby="class-picker-title" hidden>
                 <div class="class-picker-content">
@@ -2819,7 +2691,7 @@
                         <!-- View 1: Logic -->
                         <div id="view-logic" class="define-view flex-1 flex flex-col">
                             <div class="flex flex-wrap gap-2 mb-4">
-                                <input type="text" id="logic-input" class="flex-1 min-w-0 bg-slate-950 border border-slate-700 rounded-lg p-3 text-lg text-slate-200 font-mono focus:outline-none focus:border-cyan-500" value="(~A & B) | C" oninput="renderLogicFormula()">
+                                <input type="text" id="logic-input" aria-label="逻辑表达式" autocomplete="off" spellcheck="false" class="flex-1 min-w-0 bg-slate-950 border border-slate-700 rounded-lg p-3 text-lg text-slate-200 font-mono focus:outline-none focus:border-cyan-500" value="(~A & B) | C" oninput="renderLogicFormula()">
                                 <button class="bg-slate-800 hover:bg-slate-700 px-4 py-2 rounded text-slate-300 font-mono" onclick="insertLogicSymbol('&')">· (&amp;)</button>
                                 <button class="bg-slate-800 hover:bg-slate-700 px-4 py-2 rounded text-slate-300 font-mono" onclick="insertLogicSymbol('|')">+ (|)</button>
                                 <button class="bg-slate-800 hover:bg-slate-700 px-4 py-2 rounded text-yellow-400 font-mono" onclick="insertLogicSymbol('~')">‾ (~)</button>
@@ -2827,9 +2699,11 @@
                                 <button class="bg-slate-800 hover:bg-slate-700 px-4 py-2 rounded text-slate-300 font-mono" onclick="insertLogicSymbol('~^')">⊙ (~^)</button>
                                 <button class="bg-red-900/30 hover:bg-red-800/50 px-4 py-2 rounded text-red-400 ml-2" onclick="clearLogicInput()"><i data-lucide="trash-2" class="w-5 h-5"></i></button>
                             </div>
-                            <div class="flex-1 relative bg-slate-950 rounded-lg border border-slate-700 p-8 flex items-center justify-center overflow-hidden">
-                                <div id="formula-display" class="text-5xl font-serif tracking-widest bg-slate-900/80 p-10 rounded-2xl border border-cyan-500/30 shadow-[0_0_30px_rgba(34,211,238,0.15)] whitespace-nowrap overflow-x-auto max-w-full custom-scrollbar"></div>
-                            </div>
+                            <section class="logic-board" aria-label="逻辑预览">
+                                <div class="logic-caption"><i data-lucide="circuit-board"></i>逻辑预览</div>
+                                <div id="formula-display" class="font-serif whitespace-nowrap overflow-x-auto custom-scrollbar"></div>
+                                <div id="gate-preview" class="custom-scrollbar"></div>
+                            </section>
                         </div>
 
                         <!-- View 2: Schematic -->
@@ -3337,10 +3211,11 @@
     <input id="progress-import-input" type="file" accept=".json,application/json" class="hidden" onchange="handleProgressImport(event)">
 
     <script src="./challenge-metrics.js"></script>
-    <script src="./practice-core.js"></script>
+    <script src="./practice-core.js?v=logic-20261215"></script>
     <script src="./practice-log.js"></script>
     <script src="./practice-lesson.js"></script>
     <script src="./practice.js"></script>
+    <script src="./logic-preview.js?v=logic-20261215"></script>
     <script>
         function cleanAiVerilogCode(text) {
             const raw = String(text || '').trim();
@@ -3407,7 +3282,6 @@
             '状态转换图': '编辑状态与箭头。条件 0、1 对应输入 din，也可以写逻辑条件。',
             '文字描述': '适合先说需求，再让 AI 生成'
         };
-        const workflowStepOrder = ['define', 'generate', 'compile', 'simulate'];
         function makeTruthRows(inputs, outputName, expr) {
             return Array.from({ length: 1 << inputs.length }, (_, index) => {
                 const input = {};
@@ -3785,7 +3659,6 @@
                 progressChangeVersion = progressSavedVersion = 0;
                 progressSavePromise = Promise.resolve();
                 renderChallengeTab();
-                renderChallengeStrip();
                 updateAccountUi();
                 setProgressSyncStatus('已载入云端最新进度');
             } catch (error) { showToast(error.message, 'error'); }
@@ -3812,7 +3685,6 @@
             syncChallengeMetrics();
             saveChallengeProgress();
             renderChallengeTab();
-            renderChallengeStrip();
             showToast('闯关进度已重置', 'info');
         }
 
@@ -4666,7 +4538,6 @@
             delete challengeState.compileResults[levelKey];
             saveChallengeProgress();
             renderChallengeTab();
-            renderChallengeStrip();
             focusChallengePracticeArea();
             showToast('本小关代码已重置', 'info');
         }
@@ -4863,7 +4734,6 @@
             }
             saveChallengeProgress();
             renderChallengeTab();
-            renderChallengeStrip();
         }
 
         function selectChallengeGroup(groupId) {
@@ -4877,7 +4747,6 @@
             if (group.levels[0]?.buildMode !== 'fsm') activeChallengeFsmKey = null;
             saveChallengeProgress();
             renderChallengeTab();
-            renderChallengeStrip();
         }
 
         function selectChallengeLevel(groupId, levelId) {
@@ -4891,7 +4760,6 @@
             if (found.level.buildMode !== 'fsm') activeChallengeFsmKey = null;
             saveChallengeProgress();
             renderChallengeTab();
-            renderChallengeStrip();
         }
 
         function startChallenge(groupId, levelId) {
@@ -4945,29 +4813,6 @@
             challengeState.hints[key] = Math.min((challengeState.hints[key] || 0) + 1, level.hints.length);
             saveChallengeProgress();
             renderChallengeTab();
-            renderChallengeStrip();
-        }
-
-        function renderChallengeStrip() {
-            const strip = document.getElementById('challenge-strip');
-            if (!strip) return;
-            const { group, level } = getActiveChallenge();
-            const completed = countCompletedChallenges();
-            const total = getChallengeTotalLevels();
-            strip.classList.toggle('hidden', !group || !level);
-            strip.innerHTML = `
-                <div class="flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                        <div class="text-[10px] uppercase tracking-[0.2em] text-cyan-300">当前闯关</div>
-                        <div class="text-sm text-slate-200 font-semibold">${escapeHtml(group.title)} · ${escapeHtml(level.title)}</div>
-                    </div>
-                    <div class="flex flex-wrap items-center gap-2 text-xs text-slate-400">
-                        <span>${completed}/${total} 已完成</span>
-                        <button type="button" class="workflow-dismiss" onclick="switchTab('tab-challenge')">打开闯关页</button>
-                        <button type="button" class="workflow-dismiss" onclick="gradeCurrentChallenge()">提交</button>
-                    </div>
-                </div>
-            `;
         }
 
         function getChallengeInputNames(level) {
@@ -5290,7 +5135,6 @@
             if (ok) challengeState.completed[key] = true;
             saveChallengeProgress();
             renderChallengeTab();
-            renderChallengeStrip();
             showToast(ok ? '小关通过' : '结果还不对', ok ? 'success' : 'error');
         }
 
@@ -5340,7 +5184,6 @@
                 challengeState.results[key] = { ok: false, message: error.message };
                 saveChallengeProgress();
                 renderChallengeTab();
-                renderChallengeStrip();
                 showToast('请先完成练习区内容', 'info');
                 return;
             }
@@ -5363,7 +5206,6 @@
                         challengeState.results[key] = { ok: false, message: compileOutcome.message };
                         saveChallengeProgress();
                         renderChallengeTab();
-                        renderChallengeStrip();
                         showToast('请先修正代码', 'error');
                         return;
                     }
@@ -5408,7 +5250,6 @@
             }
             saveChallengeProgress();
             renderChallengeTab();
-            renderChallengeStrip();
             showToast(challengeState.results[key].ok ? '小关通过' : '小关未通过', challengeState.results[key].ok ? 'success' : 'error');
             } finally { challengeGradeInFlight = false; }
         }
@@ -5442,34 +5283,8 @@
             writeUiBool(flag, value);
         }
 
-        function dismissNewbieHints() {
-            setNewbieUiFlag('newbieHintsDismissed', true);
-            renderNewbieHintVisibility();
-        }
-
         function renderNewbieHintVisibility() {
-            document.getElementById('newbie-flow-shell')?.classList.toggle('hidden', newbieUiState.newbieHintsDismissed);
             document.getElementById('define-mode-guide')?.classList.toggle('hidden', newbieUiState.newbieHintsDismissed);
-        }
-
-        function getWorkflowCurrentStep() {
-            if (activeTopTabId === 'tab-define') return 'define';
-            if (activeTopTabId === 'tab-verilog') return compiledDesign.compileOk ? 'compile' : 'generate';
-            if (activeTopTabId === 'tab-wave' || activeTopTabId === 'tab-mixed') return 'simulate';
-            if (activeTopTabId === 'tab-challenge') return 'define';
-            return 'define';
-        }
-
-        function updateWorkflowBar() {
-            const currentStep = getWorkflowCurrentStep();
-            const currentIndex = workflowStepOrder.indexOf(currentStep);
-            document.querySelectorAll('#workflow-steps .workflow-step').forEach(step => {
-                const stepIndex = workflowStepOrder.indexOf(step.dataset.step);
-                step.classList.remove('completed', 'current', 'upcoming');
-                if (stepIndex < currentIndex) step.classList.add('completed');
-                else if (stepIndex === currentIndex) step.classList.add('current');
-                else step.classList.add('upcoming');
-            });
         }
 
         function updateDefineModeGuide() {
@@ -5555,11 +5370,12 @@
             summary.textContent = message;
         }
 
-        function setBackendStatus(kind, message) {
+        function setBackendStatus(kind, message, detail = message) {
             const chip = document.getElementById('backend-status-chip');
             const text = document.getElementById('backend-status-text');
             if (!chip || !text) return;
             chip.className = `status-chip ${kind}`;
+            chip.title = detail;
             text.textContent = message;
         }
 
@@ -5619,7 +5435,6 @@
             compiledDesign.outputs = [];
             updateTopModuleSelect([], '');
             setCompiledSummary(message, 'text-amber-300');
-            updateWorkflowBar();
             updateWaveBlockingHint();
         }
 
@@ -5639,7 +5454,6 @@
                     injectFpgaToMixed(true);
                 }
             }
-            updateWorkflowBar();
             updateWaveBlockingHint();
         }
 
@@ -5692,6 +5506,7 @@
             return data;
         }
 
+        // Keep late health responses separate from exercise feedback.
         async function refreshBackendHealth() {
             try {
                 const data = await callLocalApi('/api/health');
@@ -5701,17 +5516,14 @@
                 compiledDesign.backend = data;
                 if (data?.toolchain?.ok) {
                     const version = data.toolchain.iverilog?.version || 'iverilog / vvp 已就绪';
-                    setBackendStatus('good', version);
-                    if (!compiledDesign.compileOk) setCompiledSummary('先自行编写代码，再点击“检查代码”。');
+                    setBackendStatus('good', version.split(' (')[0], version);
                 } else {
                     const detail = data?.toolchain?.iverilog?.detail || '未检测到可用的 iverilog / vvp';
-                    setBackendStatus('warn', detail);
-                    setCompiledSummary('后端已连接，但编译器不可用。请在后端安装 iverilog / vvp。', 'text-amber-300');
+                    setBackendStatus('warn', '编译器暂不可用', detail);
                 }
             } catch (error) {
                 compiledDesign.backend = null;
-                setBackendStatus('bad', '后端连接异常');
-                setCompiledSummary(error.message || getBackendConnectionMessage(), 'text-red-300');
+                setBackendStatus('bad', '后端连接异常', error.message || getBackendConnectionMessage());
             } finally {
                 updateWaveBlockingHint();
             }
@@ -5762,7 +5574,6 @@
                     injectFpgaToMixed(true);
                 }
             }
-            updateWorkflowBar();
             updateWaveBlockingHint();
         }
 
@@ -5998,7 +5809,6 @@
             progressSavePromise = Promise.resolve();
             applyChallengeProgress(progress);
             renderChallengeTab();
-            renderChallengeStrip();
             updateAccountUi();
             await PracticeWorkspace.login(user);
             setAppLocked(false);
@@ -6141,7 +5951,6 @@
                 progressSavePromise = Promise.resolve();
                 applyChallengeProgress(createEmptyChallengeProgress());
                 renderChallengeTab();
-                renderChallengeStrip();
                 updateAccountUi();
                 setAuthMode('login');
                 setAppLocked(true);
@@ -6195,7 +6004,6 @@
                 progressChangeVersion = progressSavedVersion = 0;
                 setProgressSyncStatus('已同步到云端');
                 renderChallengeTab();
-                renderChallengeStrip();
                 updateAccountUi();
                 showToast('闯关进度已导入', 'success');
             } catch (error) {
@@ -6228,8 +6036,6 @@
             document.getElementById('verilog-editor')?.addEventListener('input', handleVerilogEditorInput);
             renderCompileConsole([]);
             renderChallengeTab();
-            renderChallengeStrip();
-            updateWorkflowBar();
             updateWaveBlockingHint();
             refreshBackendHealth();
             await initDcdvAuth();
@@ -6347,6 +6153,7 @@
         function renderLogicFormula() {
             const val = document.getElementById('logic-input').value;
             const d = document.getElementById('formula-display');
+            LogicDrawing.preview(val);
             if (lastDefinedLogicExpression !== val) {
                 lastDefinedLogicExpression = val;
                 invalidateCompiledDesign('逻辑表达式已更新，请重新编译或运行仿真。');
@@ -6354,8 +6161,10 @@
             if(!val.trim()) { d.innerHTML = '<span class="text-slate-600">Y = ...</span>'; updateRightPanelTable(); return; }
             const parsed = parseLogicExpressionInput(val);
             let h = `<span class="text-yellow-400 font-bold mr-4">${escapeHtml(parsed.outputName)} =</span>`;
-            (parsed.expression.match(/~\^|~[A-Za-z_][A-Za-z0-9_]*|[A-Za-z_][A-Za-z0-9_]*|[&|+^()]/g)||[]).forEach(t => {
+            const formula = /=\s*$/.test(val) ? '' : parsed.expression;
+            (formula.replace(/!/g,'~').replace(/\*/g,'&').match(/~\^|~[A-Za-z_][A-Za-z0-9_]*|[A-Za-z_][A-Za-z0-9_]*|[01~&|+^()]/g)||[]).forEach(t => {
                 if(t === '~^') h += `<span class="text-pink-500 mx-2">⊙</span>`;
+                else if(t === '~') h += '<span class="text-pink-500">¬</span>';
                 else if(t.startsWith('~')) h += `<span style="text-decoration:overline;" class="text-cyan-400 mx-1">${escapeHtml(t.substring(1))}</span>`;
                 else if(['&','|','+','^'].includes(t)) h += `<span class="text-pink-500 mx-2">${t==='&'?'·':(t==='|' || t==='+')?'+':'⊕'}</span>`;
                 else if(['(',')'].includes(t)) h += `<span class="text-slate-400 mx-1">${t}</span>`;
@@ -6957,25 +6766,6 @@
             return Math.max(2, Math.min(8, parseInt(comp?.params?.bits, 10) || 2));
         }
 
-        function getLogicGateSymbolSVG(type) {
-            if (type === 'NOT') {
-                return `<svg class="gate-symbol-svg" viewBox="0 0 100 70" aria-hidden="true"><path d="M22 12 L22 58 L66 35 Z"/><circle cx="74" cy="35" r="6"/></svg>`;
-            }
-            if (type === 'AND') {
-                return `<svg class="gate-symbol-svg" viewBox="0 0 100 70" aria-hidden="true"><path d="M20 12 L48 12 A23 23 0 0 1 48 58 L20 58 Z"/></svg>`;
-            }
-            if (type === 'OR') {
-                return `<svg class="gate-symbol-svg" viewBox="0 0 100 70" aria-hidden="true"><path d="M18 12 Q42 35 18 58 Q44 58 78 35 Q44 12 18 12"/></svg>`;
-            }
-            if (type === 'XOR') {
-                return `<svg class="gate-symbol-svg" viewBox="0 0 100 70" aria-hidden="true"><path d="M12 12 Q36 35 12 58"/><path d="M18 12 Q42 35 18 58 Q44 58 78 35 Q44 12 18 12"/></svg>`;
-            }
-            if (type === 'XNOR') {
-                return `<svg class="gate-symbol-svg" viewBox="0 0 100 70" aria-hidden="true"><path d="M12 12 Q36 35 12 58"/><path d="M18 12 Q42 35 18 58 Q44 58 72 35 Q44 12 18 12"/><circle cx="80" cy="35" r="6"/></svg>`;
-            }
-            return '';
-        }
-
         function getMixedPassiveSymbolSVG(type) {
             if (type === 'RES') {
                 return `<svg class="mixed-symbol-svg" viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0 10 L12 10 L20 2 L28 18 L36 2 L44 18 L52 2 L60 18 L68 2 L76 18 L84 10 L100 10"/></svg>`;
@@ -7255,14 +7045,15 @@
                 const titleStyle = isWideConfigComponent(comp.type) ? 'position:absolute; top:6px; left:50%; transform:translateX(-50%);' : '';
                 const subtitleClass = isWideConfigComponent(comp.type) ? 'absolute text-[9px] text-cyan-300/90 pointer-events-none whitespace-nowrap' : 'text-[9px] text-cyan-300/90 mt-1 pointer-events-none';
                 const subtitleStyle = isWideConfigComponent(comp.type) ? 'top:22px; left:50%; transform:translateX(-50%);' : '';
-                const logicSymbol = isLogicGateType(comp.type) ? getLogicGateSymbolSVG(comp.type) : '';
-                if (logicSymbol) {
-                    const gateLabel = comp.label || comp.type;
-                    el.innerHTML = `
-                        <span class="text-slate-200 text-[10px] pointer-events-none whitespace-nowrap" style="position:absolute; top:2px; left:50%; transform:translateX(-50%);">${escapeHtml(gateLabel)}</span>
-                        <div class="pointer-events-none" style="position:absolute; left:6px; right:6px; top:12px; bottom:4px;">${logicSymbol}</div>
-                    `;
+                if (isLogicGateType(comp.type)) {
+                    el.classList.add('sch-logic');
+                    if (!el.title) el.title = comp.label || comp.type;
+                    el.setAttribute('aria-label', el.title);
+                    el.append(LogicDrawing.symbol(comp.type, spec));
                 } else {
+                    if (comp.type === 'IN' || comp.type === 'OUT') {
+                        el.classList.add('sch-port', comp.type === 'IN' ? 'sch-input' : 'sch-output');
+                    }
                     const labelHtml = isRenaming
                         ? `<input class="sch-rename-input" value="${escapeHtml(comp.label || comp.type)}" maxlength="24" spellcheck="false" aria-label="修改端口名称">`
                         : `<span class="${titleColor} ${titleClass} pointer-events-none whitespace-nowrap ${isRenameableSchematicComponent(comp) ? 'sch-label-editable' : ''}" style="${titleStyle}">${escapeHtml(comp.label||comp.type)}</span>`;
@@ -7409,7 +7200,7 @@
                     el.appendChild(pinEl);
 
                     // 复杂器件显示引脚名称；基础逻辑门不再显示，避免视觉冗余
-                    if (!isLogicGateType(comp.type)) {
+                    if (!isLogicGateType(comp.type) && !['IN', 'OUT'].includes(comp.type)) {
                         const labelEl = document.createElement('div');
                         labelEl.className = 'absolute text-[9px] font-mono text-cyan-200/90 font-bold pointer-events-none z-10 whitespace-nowrap pin-chip-label';
                         labelEl.innerText = pin.id;
@@ -7586,14 +7377,14 @@
         function getSchWirePath(p1, p2, excludeCompIds = []) {
             const obstacles = getSchWireObstacles(excludeCompIds);
             const points = chooseOrthoPoints(p1, p2, obstacles);
-            return pointsToPath(points);
+            return LogicDrawing.wire(points);
         }
 
         function getSchRenderedWirePath(w, p1, p2) {
             if (w?.route?.type === 'schematicBus') {
                 const idx = Math.max(0, parseInt(w.route.index, 10) || 0);
                 const laneX = Math.min(p1.x, p2.x) + 56 + idx * 18;
-                return pointsToPath([
+                return LogicDrawing.wire([
                     p1,
                     { x: laneX, y: p1.y },
                     { x: laneX, y: p2.y },
@@ -7601,7 +7392,7 @@
                 ]);
             }
             if (w?.route?.type === 'schematicHorizontal') {
-                return pointsToPath([p1, { x: p2.x, y: p1.y }, p2]);
+                return LogicDrawing.wire([p1, { x: p2.x, y: p1.y }, p2]);
             }
             return getSchWirePath(p1, p2, [w.from.compId, w.to.compId]);
         }
@@ -13252,9 +13043,7 @@ function updateMixedReadouts() {
             if (tId === 'tab-wave') PracticeWorkspace.openWave();
             if (tId === 'tab-challenge') {
                 renderChallengeTab();
-                renderChallengeStrip();
             }
-            updateWorkflowBar();
             updateWaveBlockingHint();
 
             if (tId === 'tab-mixed') {
