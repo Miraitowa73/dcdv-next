@@ -33,8 +33,10 @@ test('migration is explicit, defaults to keeping original data, and local static
   assert.match(html, /href="\.\.\/DCDV\.html"/);
   assert.equal(resolvePublicStaticPath(root, '/cloud-test/'), path.join(root, 'cloud-test/index.html'));
   for (const file of ['auth-local.js', 'account-config.js', 'practice-core.js', 'practice-lesson.js',
-    'practice-history.js', 'practice.js', 'practice-log.js', 'practice.css', 'logic-preview.js']) {
-    assert.equal(resolvePublicStaticPath(root, `/cloud-test/${file}`), path.join(root, 'cloud-test', file));
+    'practice-history.js', 'practice.js', 'practice-log.js', 'practice.css', 'logic-preview.js', 'gate-examples.js']) {
+    const asset=path.join(root, 'cloud-test', file);
+    assert.equal(resolvePublicStaticPath(root, `/cloud-test/${file}`), asset);
+    if (file.endsWith('.js')) new vm.Script(fs.readFileSync(asset, 'utf8'), { filename: file });
   }
   assert.equal(resolvePublicStaticPath(root, '/cloud-test/private.json'), null);
   for (const match of html.matchAll(/(?:src|href)="((?:\.\/|\.\.\/)[^"]+)"/g)) {

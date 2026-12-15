@@ -2499,7 +2499,7 @@
         .cloud-test-back { display: inline-block; color: #67e8f9; font-size: .8rem; margin-bottom: 1.5rem; }
         .cloud-test-back:hover { text-decoration: underline; }
     </style>
-    <link rel="stylesheet" href="./practice.css?v=logic-20261215">
+    <link rel="stylesheet" href="./practice.css?v=examples-1">
 </head>
 <body class="auth-locked flex w-screen selection:bg-cyan-500 selection:text-white" onload="initApp()">
 
@@ -2710,6 +2710,7 @@
                         <div id="view-diagram" class="define-view hidden flex-1 flex flex-col relative bg-[#020617] rounded-2xl border border-white/5 overflow-hidden">
                             <div class="absolute left-4 top-4 z-30 max-w-[calc(100%-2rem)] p-2 bg-slate-900/80 backdrop-blur-xl border border-white/10 rounded-2xl shadow-2xl flex flex-wrap items-center gap-2" id="palette">
                                 <div class="flex flex-wrap items-center gap-1.5">
+                                    <button type="button" class="example-launch" onclick="GateExamples.open()"><i data-lucide="library"></i>案例库</button>
                                     <button class="bg-slate-700 hover:bg-cyan-900 border border-slate-600 px-3 py-1.5 rounded text-xs text-slate-200 transition" onclick="addGate('IN')">添加输入</button>
                                     <button class="bg-slate-700 hover:bg-cyan-900 border border-slate-600 px-3 py-1.5 rounded text-xs text-slate-200 transition" onclick="addGate('OUT')">添加输出</button>
                                     <div class="w-px bg-slate-600 h-4 mx-1"></div>
@@ -2725,6 +2726,8 @@
                                     <button class="bg-slate-700 hover:bg-slate-600 border border-slate-600 px-3 py-1.5 rounded text-[11px] text-blue-200 transition" title="双击器件可配置参数" onclick="addGate('DEC')">译码器(DEC)</button>
                                     <button class="bg-slate-700 hover:bg-slate-600 border border-slate-600 px-3 py-1.5 rounded text-[11px] text-blue-200 transition" title="双击器件可配置参数" onclick="addGate('COMP')">比较器(COMP)</button>
                                     <button class="bg-slate-700 hover:bg-slate-600 border border-slate-600 px-3 py-1.5 rounded text-[11px] text-blue-200 transition" title="双击器件可配置参数" onclick="addGate('DIV')">分频器(DIV)</button>
+                                    <button class="bg-slate-700 hover:bg-purple-900 border border-slate-600 px-3 py-1.5 rounded text-[11px] text-purple-200 transition" title="高电平有效，复位优先" onclick="addGate('SR')">SR 锁存器</button>
+                                    <button class="bg-slate-700 hover:bg-purple-900 border border-slate-600 px-3 py-1.5 rounded text-[11px] text-purple-200 transition" onclick="addGate('DLATCH')">D 锁存器</button>
                                     <button class="bg-slate-700 hover:bg-purple-900 border border-slate-600 px-3 py-1.5 rounded text-[11px] text-purple-200 transition" onclick="addGate('DFF')">D触发器(DFF)</button>
                                     <button class="bg-slate-700 hover:bg-purple-900 border border-slate-600 px-3 py-1.5 rounded text-[11px] text-purple-200 transition" title="双击器件可配置参数" onclick="addGate('COUNTER2')">计数器(CNT)</button>
                                     <button class="bg-slate-700 hover:bg-purple-900 border border-slate-600 px-3 py-1.5 rounded text-[11px] text-purple-200 transition" onclick="addGate('REG2')">寄存器(REG)</button>
@@ -2743,18 +2746,11 @@
                             <div id="sch-surface" class="flex-1 relative bg-grid overflow-hidden cursor-default" style="background-size: 20px 20px;" onpointermove="schMouseMove(event)" onpointerdown="schCanvasClick(event)" onwheel="schWheel(event)" oncontextmenu="return false;">
                                 <div id="sch-empty-state" class="absolute inset-0 z-20 flex items-center justify-center p-6 pointer-events-none">
                                     <div class="diagram-empty-card pointer-events-auto" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation()">
-                                        <div class="diagram-empty-kicker">从这里开始搭电路</div>
-                                        <h3 class="text-xl font-semibold text-slate-100 mb-2">先搭一个最小可运行电路</h3>
-                                        <p class="text-sm text-slate-400 mb-4">当前画布还是空白。按照下面 3 步做，最容易上手。</p>
-                                        <div class="space-y-1 mb-5">
-                                            <div class="diagram-empty-step"><strong>1</strong><span>先添加输入和输出</span></div>
-                                            <div class="diagram-empty-step"><strong>2</strong><span>再添加逻辑门</span></div>
-                                            <div class="diagram-empty-step"><strong>3</strong><span>点击引脚完成连线</span></div>
-                                        </div>
+                                        <h3 class="text-xl font-semibold text-slate-100 mb-2">搭建第一个电路</h3>
+                                        <p class="text-sm text-slate-400 mb-4">从半加器、触发器等案例开始，或添加输入和逻辑门，点击引脚连线。</p>
                                         <div class="flex flex-wrap gap-2">
+                                            <button type="button" class="example-launch" onclick="GateExamples.open()"><i data-lucide="library"></i>打开案例库</button>
                                             <button type="button" class="diagram-empty-action" onclick="addGate('IN')">添加输入</button>
-                                            <button type="button" class="diagram-empty-action" onclick="addGate('OUT')">添加输出</button>
-                                            <button type="button" class="diagram-empty-action" onclick="addGate('AND')">添加与门</button>
                                         </div>
                                     </div>
                                 </div>
@@ -3206,6 +3202,29 @@
             </footer>
         </section>
     </div>
+    <dialog id="example-library" aria-labelledby="example-heading">
+        <header class="example-header">
+            <div><h2 id="example-heading">逻辑门案例库</h2><span id="example-count" aria-live="polite"></span></div>
+            <form method="dialog"><button class="example-close" aria-label="关闭案例库"><i data-lucide="x"></i></button></form>
+        </header>
+        <div class="example-tools">
+            <div class="example-kinds" role="group" aria-label="电路类型">
+                <button data-kind="">全部</button><button data-kind="组合逻辑">组合逻辑</button><button data-kind="时序逻辑">时序逻辑</button>
+            </div>
+            <select id="example-group" aria-label="按功能分类"></select>
+            <label class="example-find"><i data-lucide="search"></i><input id="example-search" type="search" placeholder="搜索名称、功能或缩写" aria-label="搜索案例"></label>
+        </div>
+        <div id="example-list" class="custom-scrollbar">
+            <div id="example-grid"></div>
+            <div id="example-empty" hidden>没有找到匹配的电路。<button id="example-reset">重置筛选</button></div>
+        </div>
+        <footer>选择电路载入画布，可修改连线、填写表格或编写 Verilog。</footer>
+    </dialog>
+    <dialog id="example-confirm" aria-labelledby="example-confirm-title">
+        <h3 id="example-confirm-title"></h3>
+        <p>未保存的电路修改会丢失。</p>
+        <form method="dialog"><button autofocus>取消</button><button type="button" id="example-replace" class="example-launch">替换并载入</button></form>
+    </dialog>
     <div id="toast-container"></div>
     <input id="mixed-project-file-input" type="file" accept=".json,.dcdv.json,application/json" class="hidden" onchange="handleMixedProjectFileChange(event)">
     <input id="progress-import-input" type="file" accept=".json,application/json" class="hidden" onchange="handleProgressImport(event)">
@@ -3213,9 +3232,19 @@
     <script src="./challenge-metrics.js"></script>
     <script src="./practice-core.js?v=logic-20261215"></script>
     <script src="./practice-log.js"></script>
-    <script src="./practice-lesson.js"></script>
-    <script src="./practice.js"></script>
-    <script src="./logic-preview.js?v=logic-20261215"></script>
+    <script src="./practice-lesson.js?v=examples-1"></script>
+    <script src="./practice.js?v=examples-1"></script>
+    <script src="./logic-preview.js?v=examples-1"></script>
+    <script src="./gate-examples.js?v=examples-1"></script>
+    <script>
+        // Keep existing editors usable if a local preview server predates this asset.
+        if (typeof GateExamples === 'undefined') {
+            window.GateExamples = {
+                identify: () => null, path: () => null,
+                open: () => showToast('案例库资源未加载，请刷新页面或重新启动本地预览服务。', 'error')
+            };
+        }
+    </script>
     <script>
         function cleanAiVerilogCode(text) {
             const raw = String(text || '').trim();
@@ -5290,7 +5319,9 @@
         function updateDefineModeGuide() {
             const guideText = document.getElementById('define-mode-guide-text');
             if (!guideText) return;
-            guideText.textContent = defineModeGuideText[activeDefineModeName] || '根据当前模式完成设计定义';
+            const example = activeDefineModeName === '电路原理图' && GateExamples.identify(PracticeLesson.source());
+            guideText.previousElementSibling.textContent = example ? example.title : '当前模式建议';
+            guideText.textContent = example?.note || defineModeGuideText[activeDefineModeName] || '根据当前模式完成设计定义';
         }
 
         function toggleDiagramAdvancedPalette(forceValue = null) {
@@ -6373,10 +6404,10 @@
             const top = opts.top ?? 80;
             const bottom = opts.bottom ?? 80;
             const { minX, minY, maxX, maxY } = bounds;
-            const contentW = Math.max(240, maxX - minX);
-            const contentH = Math.max(200, maxY - minY);
+            const contentW = Math.max(1, maxX - minX);
+            const contentH = Math.max(1, maxY - minY);
             const availW = Math.max(240, rect.width - left - right);
-            const availH = Math.max(200, rect.height - top - bottom);
+            const availH = Math.max(kind === 'sch' ? 60 : 200, rect.height - top - bottom);
             const scale = Math.max(cfg.state.minScale, Math.min(cfg.state.maxScale, Math.min(availW / contentW, availH / contentH)));
 
             cfg.state.scale = scale;
@@ -6407,19 +6438,19 @@
             }
             const mode = normalizeMixedFrameMode(modeOrCase);
             if (mode === 'running-led-mixed') {
-                frameViewportWithPadding('mixed', { left: 140, right: 90, top: 36, bottom: 180 });
+                frameViewportWithPadding('mixed', { left: 48, right: 48, top: 52, bottom: 30 });
                 return;
             }
             if (mode === 'traffic-light-mixed') {
-                frameViewportWithPadding('mixed', { left: 150, right: 210, top: 50, bottom: 130 });
+                frameViewportWithPadding('mixed', { left: 54, right: 80, top: 48, bottom: 36 });
                 return;
             }
             if (mode === 'signal-generator-dds-mixed') {
-                frameViewportWithPadding('mixed', { left: 160, right: 110, top: 40, bottom: 160 });
+                frameViewportWithPadding('mixed', { left: 52, right: 52, top: 48, bottom: 32 });
                 return;
             }
             if (mode === 'simple-voltmeter-mixed') {
-                frameViewportWithPadding('mixed', { left: 280, right: 100, top: 50, bottom: 170 });
+                frameViewportWithPadding('mixed', { left: 52, right: 52, top: 54, bottom: 50 });
                 return;
             }
             frameViewport('mixed', 0.5, 0.5, 60);
@@ -6500,6 +6531,17 @@
         }
 
         function fitViewport(kind) {
+            if (kind === 'mixed' && normalizeMixedFrameMode(mixedState.currentCase)) {
+                frameMixedViewportForMode(mixedState.currentCase);
+                return;
+            }
+            if (kind === 'sch' && schState.components.length && !isChallengeSchematicCanvasActive()) {
+                const top = document.getElementById('palette').offsetHeight + 34;
+                const bottom = document.getElementById('diagram-help-panel').offsetHeight + 24;
+                if (schState.wires.some(w => w.route?.type === 'example')) schState.viewport.minScale = 0.12;
+                frameViewportWithPadding('sch', { left: 36, right: 36, top, bottom });
+                return;
+            }
             frameViewport(kind, 0.5, 0.5, 80);
         }
 
@@ -6557,6 +6599,8 @@
             'OR': { w: 60, h: 40, pins: [{id: 'A', x: 0, y: 0.25, dir: 'in'}, {id: 'B', x: 0, y: 0.75, dir: 'in'}, {id: 'Y', x: 1, y: 0.5, dir: 'out'}] },
             'XOR': { w: 60, h: 40, pins: [{id: 'A', x: 0, y: 0.25, dir: 'in'}, {id: 'B', x: 0, y: 0.75, dir: 'in'}, {id: 'Y', x: 1, y: 0.5, dir: 'out'}] },
             'XNOR': { w: 60, h: 40, pins: [{id: 'A', x: 0, y: 0.25, dir: 'in'}, {id: 'B', x: 0, y: 0.75, dir: 'in'}, {id: 'Y', x: 1, y: 0.5, dir: 'out'}] },
+            'SR': { w: 76, h: 64, pins: [{id:'S',x:0,y:0.25,dir:'in'},{id:'R',x:0,y:0.75,dir:'in'},{id:'Q',x:1,y:0.25,dir:'out'},{id:'QN',x:1,y:0.75,dir:'out'}] },
+            'DLATCH': { w: 76, h: 64, pins: [{id:'D',x:0,y:0.25,dir:'in'},{id:'G',x:0,y:0.75,dir:'in'},{id:'Q',x:1,y:0.25,dir:'out'},{id:'QN',x:1,y:0.75,dir:'out'}] },
             'DFF': { w: 60, h: 60, pins: [{id: 'D', x: 0, y: 0.25, dir: 'in'}, {id: 'CLK', x: 0, y: 0.75, dir: 'in'}, {id: 'Q', x: 1, y: 0.25, dir: 'out'}, {id: 'QN', x: 1, y: 0.75, dir: 'out'}] },
             'REG2': { w: 60, h: 60, pins: [{id: 'D1', x: 0, y: 0.25, dir: 'in'}, {id: 'D0', x: 0, y: 0.75, dir: 'in'}, {id: 'CLK', x: 0.5, y: 1, dir: 'in'}, {id: 'Q1', x: 1, y: 0.25, dir: 'out'}, {id: 'Q0', x: 1, y: 0.75, dir: 'out'}] }
         };
@@ -6757,9 +6801,14 @@
                 return `÷${comp.params?.divide || 2}`;
             }
             if (comp.type === 'COUNTER2') {
-                return `${Math.max(2, Math.min(8, parseInt(comp.params?.bits, 10) || 2))}bit`;
+                return getCounterModulus(comp) === 10 ? 'MOD 10' : getCounterBitWidth(comp) + 'bit';
             }
             return '';
+        }
+
+        function getCounterModulus(comp) {
+            const bits = getCounterBitWidth(comp);
+            return bits === 4 && comp.params?.modulus === 10 ? 10 : 1 << bits;
         }
 
         function getCounterBitWidth(comp) {
@@ -7036,7 +7085,7 @@
                     el.title = '固定端口，可连线';
                 }
                 
-                let titleColor = ['IN','OUT'].includes(comp.type) ? (comp.type==='IN'?'text-cyan-400':'text-pink-400') : (['DFF','COUNTER2','REG2','DIV'].includes(comp.type)?'text-purple-400':'text-slate-200');
+                let titleColor = ['IN','OUT'].includes(comp.type) ? (comp.type==='IN'?'text-cyan-400':'text-pink-400') : (PracticeLesson.seqType(comp)?'text-purple-400':'text-slate-200');
                 const subtitle = getComponentSubtitle(comp);
                 const configBadge = isConfigurableComponent(comp)
                     ? `<button class="absolute -top-2 -right-2 text-[9px] px-2 py-0.5 rounded-full border border-cyan-500/50 bg-cyan-950/90 text-cyan-200 shadow" title="Configure parameters">CFG</button>`
@@ -7061,7 +7110,7 @@
                         ${configBadge}
                         ${labelHtml}
                         ${subtitle ? `<span class="${subtitleClass}" style="${subtitleStyle}">${escapeHtml(subtitle)}</span>` : ''}
-                        ${['DFF','COUNTER2','REG2','DIV'].includes(comp.type)?'<span class="text-[8px] text-purple-500 scale-75 block mt-1 pointer-events-none">SEQ</span>':''}
+                        ${PracticeLesson.seqType(comp)?'<span class="text-[8px] text-purple-500 scale-75 block mt-1 pointer-events-none">SEQ</span>':''}
                     `;
                     if (isRenaming) {
                         const input = el.querySelector('.sch-rename-input');
@@ -7213,7 +7262,7 @@
                             labelEl.style.left = `calc(100% + 12px)`;
                             labelEl.style.top = `calc(${pin.y * spec.h}px - 6px)`;
                         } else if (pin.y === 1) {
-                            labelEl.style.left = '50%';
+                            labelEl.style.left = (pin.x * 100) + '%';
                             labelEl.style.transform = 'translateX(-50%)';
                             labelEl.style.bottom = '-16px';
                         } else {
@@ -7401,10 +7450,16 @@
             const svg = document.getElementById(getSchematicDomIds().wiresId);
             if (!svg) return;
             svg.innerHTML = '';
+            const tracks = [];
             schState.wires.forEach(w => {
                 const p1 = getPinPoint(w.from.compId, w.from.pinId); const p2 = getPinPoint(w.to.compId, w.to.pinId);
                 if(!p1 || !p2) return;
-                const path = getSchRenderedWirePath(w, p1, p2);
+                const planned = w.route?.type === 'example' && GateExamples.path(w, p1, p2, getSchWireObstacles([w.from.compId, w.to.compId]));
+                const path = planned ? LogicDrawing.wire(planned) : getSchRenderedWirePath(w, p1, p2);
+                if (planned) {
+                    tracks.push({from:w.from,points:planned});
+                    svg.append(LogicDrawing.underlay(path,6));
+                }
                 const hit = document.createElementNS('http://www.w3.org/2000/svg', 'path');
                 hit.setAttribute('class', 'wire-hit'); hit.setAttribute('d', path);
                 hit.onpointerdown = (e) => { 
@@ -7414,6 +7469,7 @@
                 vis.setAttribute('class', `wire-path ${schState.selectedWire === w.id ? 'selected' : ''}`); vis.setAttribute('d', path);
                 svg.appendChild(hit); svg.appendChild(vis);
             });
+            LogicDrawing.junctions(svg,tracks,'#61cefc',4);
         }
 
         function schMouseMove(e) {
@@ -7510,7 +7566,7 @@
             schState.components.filter(c => c.type === 'IN').forEach(c => { nets[`${c.id}_Y`] = env[c.label] || 0; });
 
             schState.components.forEach(c => {
-                if (c.type === 'DFF') {
+                if (['DFF','SR','DLATCH'].includes(c.type)) {
                     nets[`${c.id}_Q`] = seqState[`${c.id}_Q`] || 0;
                     nets[`${c.id}_QN`] = nets[`${c.id}_Q`] ? 0 : 1;
                 }
@@ -7530,19 +7586,29 @@
                 }
             });
 
+            // Resolve drivers once per evaluation. Parallel banks typically
+            // settle after one pass, irrespective of the number of flip-flops.
+            const connections = Object.entries(buildSchNetMap().pinConnections);
             for (let iter = 0; iter < Math.max(8, schState.components.length + 1); iter++) {
-                schState.wires.forEach(w => {
-                    let outNode = null; let inNode = null;
-                    const fromSpec = getGateSpec(schState.components.find(c=>c.id===w.from.compId))?.pins.find(p=>p.id===w.from.pinId);
-                    const toSpec = getGateSpec(schState.components.find(c=>c.id===w.to.compId))?.pins.find(p=>p.id===w.to.pinId);
-                    if (fromSpec?.dir === 'out' && toSpec?.dir === 'in') { outNode = w.from; inNode = w.to; }
-                    else if (fromSpec?.dir === 'in' && toSpec?.dir === 'out') { outNode = w.to; inNode = w.from; }
-                    if (outNode && inNode) { nets[`${inNode.compId}_${inNode.pinId}`] = nets[`${outNode.compId}_${outNode.pinId}`] || 0; }
-                });
-
+                let changed = false;
+                for (const [input, output] of connections) {
+                    const value = nets[output] || 0;
+                    if (nets[input] !== value) changed = true;
+                    nets[input] = value;
+                }
+                if (iter && !changed) break;
                 schState.components.forEach(c => {
                     let A = nets[`${c.id}_A`] || 0, B = nets[`${c.id}_B`] || 0;
                     if (isVariableInputGate(c)) nets[`${c.id}_Y`] = evaluateVariableInputGate(c, nets);
+                    if (c.type === 'SR' || c.type === 'DLATCH') {
+                        const key = c.id + '_';
+                        const hold = seqState[key+'Q'] || 0;
+                        const q = c.type === 'SR'
+                            ? (nets[key+'R'] ? 0 : nets[key+'S'] ? 1 : hold)
+                            : (nets[key+'G'] ? (nets[key+'D'] || 0) : hold);
+                        nets[key+'Q'] = q;
+                        nets[key+'QN'] = 1 - q;
+                    }
                     if(c.type==='NOT') nets[`${c.id}_Y`] = A ? 0 : 1;
                     if(c.type==='XOR') nets[`${c.id}_Y`] = A ^ B;
                     if(c.type==='XNOR') nets[`${c.id}_Y`] = (A ^ B) ? 0 : 1;
@@ -7575,6 +7641,9 @@
 
             let nextStates = {};
             schState.components.forEach(c => {
+                if (c.type === 'SR' || c.type === 'DLATCH') {
+                    nextStates[c.id+'_Q'] = nets[c.id+'_Q'];
+                }
                 if (c.type === 'DFF') {
                     const clkNow = nets[`${c.id}_CLK`] || 0;
                     const clkPrev = seqState[`${c.id}_CLK_PREV`] || 0;
@@ -7585,7 +7654,7 @@
                 }
                 if (c.type === 'COUNTER2') {
                     const bits = getCounterBitWidth(c);
-                    const max = 1 << bits;
+                    const max = getCounterModulus(c);
                     let val = 0;
                     for (let i = 0; i < bits; i++) {
                         if (seqState[`${c.id}_Q${i}`]) val |= (1 << i);
@@ -7615,10 +7684,12 @@
                     const rising = !clkPrev && clkNow;
                     const divide = Math.max(2, parseInt(c.params?.simDivide ?? c.params?.divide, 10) || 2);
                     let count = seqState[`${c.id}_COUNT`] || 0;
-                    let q = 0;
-                    if (nets[`${c.id}_RST`]) {
+                    let q = seqState[c.id+'_Q'] || 0;
+                    if (nets[c.id+'_RST']) {
                         count = 0;
+                        q = 0;
                     } else if (rising) {
+                        q = 0;
                         if (count + 1 >= divide) {
                             count = 0;
                             q = 1;
@@ -8036,6 +8107,7 @@
 
 
         document.addEventListener('keydown', (e) => {
+            if (document.getElementById('example-library').open) return;
             if (e.key === 'Escape') {
                 const modal = document.getElementById('param-modal');
                 if (modal && !modal.classList.contains('hidden')) {
@@ -8448,7 +8520,7 @@
         }
 
         function generateSchDataflowVerilog() {
-            if (schState.components.some(c => ['DFF', 'COUNTER2', 'REG2', 'DIV'].includes(c.type))) {
+            if (schState.components.some(c => PracticeLesson.seqType(c))) {
                 return `// 当前【电路原理图】包含时序器件（如触发器 / 计数器 / 分频器）
 // 纯数据流方式不适合完整表达内部状态演化。
 // 建议查看“门级方式”结构代码，或直接在“数模混合仿真”页运行案例。`;
@@ -8487,7 +8559,7 @@
         }
 
         function generateSchBehavioralVerilog() {
-            if (schState.components.some(c => ['DFF', 'COUNTER2', 'REG2', 'DIV'].includes(c.type))) {
+            if (schState.components.some(c => PracticeLesson.seqType(c))) {
                 return `// 当前【电路原理图】包含时序器件（如触发器 / 计数器 / 分频器）
 // 行为级代码在本版本中不自动展开这些器件的内部状态机。
 // 建议查看“门级方式”结构代码，或直接在“数模混合仿真”页运行案例。`;
@@ -9425,7 +9497,8 @@
             }
             if (comp.type === 'LOGIC_ANALYZER') {
                 const ch = getMixedChannelCount(comp, 3, 16);
-                return { ...base, h: Math.max(base.h, 34 + ch * 14) };
+                const pitch = Number(comp.params?.tapSpacing);
+                return { ...base, h: pitch > 0 && pitch <= 32 ? pitch * (ch + 1) : Math.max(base.h, 34 + ch * 14) };
             }
             if (comp.type === 'OSC') {
                 const ch = getMixedChannelCount(comp, 2, 8);
@@ -9453,8 +9526,10 @@
                 case 'LOGIC_ANALYZER': {
                     const channels = getMixedChannelCount(comp, 3, 16);
                     const pins = [];
+                    const trafficOffsets = comp.params?.trafficTaps && channels === 6
+                        ? getTrafficLightFpgaPins().filter(p=>p.dir==='out').map(p=>p.y) : null;
                     for (let i = 0; i < channels; i++) {
-                        pins.push({ id: `CH${i + 1}`, x: 0, y: (i + 1) / (channels + 1), dir: 'in', domain: 'digital' });
+                        pins.push({ id: 'CH'+(i+1), x: 0, y: trafficOffsets?.[i] ?? (i + 1) / (channels + 1), dir: 'in', domain: 'digital' });
                     }
                     return pins;
                 }
@@ -9613,6 +9688,9 @@
                 return;
             }
 
+            // The drawers overlay the canvas. Frame a fresh example with all ports visible.
+            toggleMixedLibrary(true);
+            toggleMixedInspectorDrawer(true);
             if (caseId === 'running-led') {
                 pauseMixedSimulation();
                 buildRunningLedSchematicDemo();
@@ -10042,9 +10120,9 @@
             mixedState.sim.traces = {};
             mixedState.sim.schematicState = {};
 
-            const clk = createMixedComponentDirect('CLK_SRC', 'CLK12M', 150, 430, { freq: 12000000, simFreq: 4, duty: 0.5 });
-            const fpga = createMixedComponentDirect('FPGA', 'FPGA_CORE', 430, 430, { sourceMode: '电路原理图', hdl: document.getElementById('verilog-editor').value || '' });
-            const analyzer = createMixedComponentDirect('LOGIC_ANALYZER', 'LA1', 720, 185, { channels: 4 });
+            const clk = createMixedComponentDirect('CLK_SRC', 'CLK12M', 146, 532, { freq: 12000000, simFreq: 4, duty: 0.5 });
+            const fpga = createMixedComponentDirect('FPGA', 'FPGA_CORE', 466, 532, { sourceMode: '电路原理图', hdl: document.getElementById('verilog-editor').value || '' });
+            const analyzer = createMixedComponentDirect('LOGIC_ANALYZER', 'LA1', 922, 532 - 2 * 244 / 9, { channels: 4, tapSpacing: 244 / 9 });
 
             connectMixedPins(clk, 'CLK', fpga, 'CLK', 'digital');
 
@@ -10062,9 +10140,7 @@
             });
 
             outputPins.forEach((pin, idx) => {
-                const col = idx < 4 ? 0 : 1;
-                const row = idx % 4;
-                const led = createMixedComponentDirect('LED', `LED${idx}`, 910 + col * 270, 260 + row * 165, { threshold: 0.6, color: 'amber' });
+                const led = createMixedComponentDirect('LED', `LED${idx}`, 1390, 72 + idx * 104 + (idx >= 4 ? 192 : 0), { threshold: 0.6, color: 'amber' });
                 connectMixedPins(fpga, pin.id, led, 'A', 'digital', null, { type: 'ledFanout', index: idx });
             });
         }
@@ -10083,8 +10159,8 @@
             mixedState.sim.schematicState = {};
             mixedState.sim.presetState = {};
 
-            const clk = createMixedComponentDirect('CLK_SRC', 'CLK1Hz', 120, 470, { freq: 1, simFreq: 1, duty: 0.5 });
-            const fpga = createMixedComponentDirect('FPGA', 'FPGA_CORE', 430, 420, {
+            const clk = createMixedComponentDirect('CLK_SRC', 'CLK1Hz', 180, 582, { freq: 1, simFreq: 1, duty: 0.5 });
+            const fpga = createMixedComponentDirect('FPGA', 'FPGA_CORE', 500, 620, {
                 sourceMode: '状态转换图',
                 hdl: document.getElementById('verilog-editor').value || '',
                 presetKey: 'traffic-light-fsm',
@@ -10092,20 +10168,14 @@
             });
             fpga.pins = getTrafficLightFpgaPins();
 
-            const analyzer = createMixedComponentDirect('LOGIC_ANALYZER', 'LA_TRAFFIC', 760, 160, { channels: 6 });
+            const analyzer = createMixedComponentDirect('LOGIC_ANALYZER', 'LA_TRAFFIC', 904, 620, { channels: 6, trafficTaps: true, tapSpacing: 120 / 7 });
             connectMixedPins(clk, 'CLK', fpga, 'clk', 'digital');
-            clk.x = 180;
-            clk.y = 640;
-            fpga.x = 500;
-            fpga.y = 620;
-            analyzer.x = 820;
-            analyzer.y = 318;
 
-            const mainSignal = createMixedComponentDirect('TRAFFIC_SIGNAL', 'MAIN_SIG', 1365, 396, {
+            const mainSignal = createMixedComponentDirect('TRAFFIC_SIGNAL', 'MAIN_SIG', 1270, 396, {
                 roadLabel: 'MAIN',
                 roadName: '主路'
             });
-            const sideSignal = createMixedComponentDirect('TRAFFIC_SIGNAL', 'SIDE_SIG', 1905, 920, {
+            const sideSignal = createMixedComponentDirect('TRAFFIC_SIGNAL', 'SIDE_SIG', 2020, 1010, {
                 roadLabel: 'SIDE',
                 roadName: '支路'
             });
@@ -10143,7 +10213,7 @@
             mixedState.sim.traces = {};
             mixedState.sim.schematicState = {};
             mixedState.sim.presetState = {};
-            const fpga = createMixedComponentDirect('FPGA', 'FPGA_DDS', 200, 170, {
+            const fpga = createMixedComponentDirect('FPGA', 'FPGA_DDS', 200, 590, {
                 sourceMode: '预置案例',
                 hdl: generateDdsSignalGeneratorPresetHdl(),
                 presetKey: 'dds-signal-generator',
@@ -10151,17 +10221,17 @@
             });
             fpga.pins = getDdsSignalGeneratorFpgaPins();
 
-            const vcc5 = createMixedComponentDirect('VDC', '+5V', 1500, 60, { value: 5 });
-            const gndMain = createMixedComponentDirect('GND', 'GND', 1540, 720);
+            const vcc5 = createMixedComponentDirect('VDC', '+5V', 1320, 60, { value: 5 });
+            const gndMain = createMixedComponentDirect('GND', 'GND', 1480, 1118);
             const opamp = createMixedComponentDirect('OPAMP', 'U5 TLV271', 1480, 210, { gain: 1, presetNode: 'DDS_OUT' });
-            const feedback = createMixedComponentDirect('RES', 'R24', 1595, 320, { R: 1000 });
+            const feedback = createMixedComponentDirect('RES', 'R24', 1480, 354, { R: 1000, rotation: 180 });
             const r23 = createMixedComponentDirect('RES', 'R23', 1330, 168, { R: 1000 });
-            const osc = createMixedComponentDirect('OSC', 'OSC_DDS', 1770, 210, { channels: 2 });
-            const meterDac = createMixedComponentDirect('VMETER', 'VM_DDS', 1770, 390, {});
-            const meterPwm = createMixedComponentDirect('VMETER', 'VM_PWM', 1770, 500, {});
-            const r2 = createMixedComponentDirect('RES', 'R2', 650, 760, { R: 1000 });
-            const c3 = createMixedComponentDirect('CAP', 'C3', 930, 760, { C: 1e-9, v0: 0, simTau: 0.00045, presetNode: 'PWM_RC_OUT' });
-            const gndPwm = createMixedComponentDirect('GND', 'GND', 1040, 860);
+            const osc = createMixedComponentDirect('OSC', 'OSC_DDS', 1930, 221, { channels: 2 });
+            const meterDac = createMixedComponentDirect('VMETER', 'VM_DDS', 1930, 492, {});
+            const meterPwm = createMixedComponentDirect('VMETER', 'VM_PWM', 1930, 1198, {});
+            const r2 = createMixedComponentDirect('RES', 'R2', 650, 1189, { R: 1000 });
+            const c3 = createMixedComponentDirect('CAP', 'C3', 930, 1220, { rotation: 90, C: 1e-9, v0: 0, simTau: 0.00045, presetNode: 'PWM_RC_OUT' });
+            const gndPwm = createMixedComponentDirect('GND', 'GND', 930, 1320);
 
             connectMixedPins(vcc5, '+', opamp, 'V+', 'analog', null, { type: 'ddsOpampVcc' });
             connectMixedPins(gndMain, 'G', opamp, 'V-', 'analog', null, { type: 'ddsOpampGnd' });
@@ -10179,7 +10249,7 @@
             connectMixedPins(r2, 'B', c3, 'A', 'analog', null, { type: 'ddsPwmRcNode' });
             connectMixedPins(gndPwm, 'G', c3, 'B', 'analog', null, { type: 'ddsPwmCapGnd' });
 
-            const ladderNodeY = [168, 236, 304, 372, 440, 508, 576, 644, 712, 780];
+            const ladderNodeY = Array.from({length:10}, (_,i) => 168 + 86 * i);
             const ladderLeftX = 820;
             const ladderNodeX = 1060;
             const horizontalResistors = [];
@@ -10196,7 +10266,7 @@
                 const midY = (ladderNodeY[idx] + ladderNodeY[idx + 1]) / 2;
                 verticalResistors.push(createMixedComponentDirect('RES', `R${13 + idx}`, ladderNodeX, midY, { R: 1000, rotation: 90, role: 'ladder-v', index: idx }));
             }
-            verticalResistors.push(createMixedComponentDirect('RES', 'R22', ladderNodeX, ladderNodeY[9] + 68, { R: 2000, rotation: 90, role: 'ladder-bottom' }));
+            verticalResistors.push(createMixedComponentDirect('RES', 'R22', ladderNodeX, ladderNodeY[9] + 86, { R: 2000, rotation: 90, role: 'ladder-bottom' }));
 
             horizontalResistors.forEach((res, idx) => {
                 if (idx === 0) {
@@ -10211,7 +10281,6 @@
             connectMixedPins(r23, 'B', opamp, '+', 'analog', null, { type: 'ddsOpampInput' });
             connectMixedPins(verticalResistors[verticalResistors.length - 1], 'B', gndMain, 'G', 'analog', null, { type: 'ddsLadderGnd' });
 
-            applyDdsSignalGeneratorRoutes();
             mixedState.selectedComp = osc.id;
         }
 
@@ -10229,21 +10298,24 @@
             mixedState.sim.schematicState = {};
             mixedState.sim.presetState = {};
 
-            const pot = createMixedComponentDirect('SENSOR_V', 'POT_V', 340, 320, { value: 3.3, min: 0, max: 3.3 });
-            const adc = createMixedComponentDirect('ADC', 'ADC8', 620, 280, { bits: 8, vref: 3.3 });
+            const pot = createMixedComponentDirect('SENSOR_V', 'POT_V', 340, 323, { value: 3.3, min: 0, max: 3.3 });
+            const adc = createMixedComponentDirect('ADC', 'ADC8', 694, 320, { bits: 8, vref: 3.3 });
             const fpga = createMixedComponentDirect('FPGA', 'FPGA_VM', 940, 320, {
                 sourceMode: '预置案例',
                 hdl: generateSimpleVoltmeterPresetHdl(),
                 presetKey: 'simple-voltmeter',
                 caseLabel: '实验七：简易电压表'
             });
-            const segInt = createMixedComponentDirect('SEG7', 'SEG_INT', 1180, 320, { hexMode: false, dotOn: true });
-            const segD1 = createMixedComponentDirect('SEG7', 'SEG_D1', 1305, 320, { hexMode: false, dotOn: false });
-            const segD2 = createMixedComponentDirect('SEG7', 'SEG_D2', 1430, 320, { hexMode: false, dotOn: false });
-            const segD3 = createMixedComponentDirect('SEG7', 'SEG_D3', 1555, 320, { hexMode: false, dotOn: false });
-            const segD4 = createMixedComponentDirect('SEG7', 'SEG_D4', 1680, 320, { hexMode: false, dotOn: false });
-            const meter = createMixedComponentDirect('VMETER', 'VM_IN', 620, 490, {});
-            const gnd = createMixedComponentDirect('GND', 'GND', 370, 520);
+            // Fan out around the central digit while preserving left-to-right reading order.
+            const digitOrder = ['SEG_D2','SEG_D1','SEG_INT','SEG_D3','SEG_D4'];
+            for (const pin of fpga.pins.filter(p=>p.dir==='out')) pin.y = (digitOrder.indexOf(pin.id)+1)/6;
+            const segInt = createMixedComponentDirect('SEG7', 'SEG_INT', 1220, 320, { hexMode: false, dotOn: true });
+            const segD1 = createMixedComponentDirect('SEG7', 'SEG_D1', 1360, 320, { hexMode: false, dotOn: false });
+            const segD2 = createMixedComponentDirect('SEG7', 'SEG_D2', 1500, 320, { hexMode: false, dotOn: false });
+            const segD3 = createMixedComponentDirect('SEG7', 'SEG_D3', 1640, 320, { hexMode: false, dotOn: false });
+            const segD4 = createMixedComponentDirect('SEG7', 'SEG_D4', 1780, 320, { hexMode: false, dotOn: false });
+            const meter = createMixedComponentDirect('VMETER', 'VM_IN', 689, 500, {});
+            const gnd = createMixedComponentDirect('GND', 'GND', 548, 598);
 
             connectMixedPins(pot, '+', adc, 'VIN', 'analog', null, { type: 'voltPotToAdc' });
             connectMixedPins(gnd, 'G', adc, 'GND', 'analog', null, { type: 'voltGndToAdc' });
@@ -10258,237 +10330,8 @@
             connectMixedPins(fpga, 'SEG_D3', segD3, 'D', 'digital', null, { type: 'voltSegBus', index: 3 });
             connectMixedPins(fpga, 'SEG_D4', segD4, 'D', 'digital', null, { type: 'voltSegBus', index: 4 });
 
-            applySimpleVoltmeterRoutes();
 
             mixedState.selectedComp = fpga.id;
-        }
-
-        function applyDdsSignalGeneratorRoutes() {
-            const getPos = (wire, endpoint) => {
-                const node = endpoint === 'from' ? wire.from : wire.to;
-                return getMixedPinPosition(node.compId, node.pinId);
-            };
-
-            mixedState.wires.forEach(wire => {
-                if (!wire.route || !String(wire.route.type || '').startsWith('dds')) return;
-                const p1 = getPos(wire, 'from');
-                const p2 = getPos(wire, 'to');
-                if (!p1 || !p2) return;
-
-                const t = wire.route.type;
-                if (t === 'ddsDaTap') {
-                    const bit = Math.max(0, Math.min(9, parseInt(wire.route.bit, 10) || 0));
-                    const laneX = getDdsDaTapLaneX(p1, bit);
-                    const entryX = p2.x - 44;
-                    wire.via = [
-                        { x: laneX, y: p1.y },
-                        { x: laneX, y: p2.y },
-                        { x: entryX, y: p2.y }
-                    ];
-                    return;
-                }
-
-                if (t === 'ddsNodeLink') {
-                    const laneX = p2.x - 26;
-                    wire.via = [{ x: laneX, y: p1.y }];
-                    return;
-                }
-
-                if (t === 'ddsPwmOut') {
-                    const laneX = p1.x + 46;
-                    const entryX = p2.x - 30;
-                    wire.via = [
-                        { x: laneX, y: p1.y },
-                        { x: laneX, y: p2.y },
-                        { x: entryX, y: p2.y }
-                    ];
-                    return;
-                }
-
-                if (t === 'ddsFeedbackIn') {
-                    const outerX = Math.max(p1.x, p2.x) + 36;
-                    const laneY = p2.y + 30;
-                    wire.via = [
-                        { x: outerX, y: p1.y },
-                        { x: outerX, y: laneY },
-                        { x: p2.x - 26, y: laneY },
-                        { x: p2.x - 26, y: p2.y }
-                    ];
-                    return;
-                }
-
-                if (t === 'ddsOpampVcc') {
-                    wire.via = [
-                        { x: p1.x + 40, y: p1.y },
-                        { x: p1.x + 40, y: p2.y - 24 },
-                        { x: p2.x, y: p2.y - 24 }
-                    ];
-                    return;
-                }
-
-                if (t === 'ddsOpampGnd') {
-                    wire.via = [
-                        { x: p1.x - 24, y: p1.y },
-                        { x: p1.x - 24, y: p2.y + 24 },
-                        { x: p2.x, y: p2.y + 24 }
-                    ];
-                    return;
-                }
-
-                if (t === 'ddsOscOut' || t === 'ddsMeterPlus') {
-                    const laneX = p1.x + 46;
-                    wire.via = [
-                        { x: laneX, y: p1.y },
-                        { x: laneX, y: p2.y }
-                    ];
-                    return;
-                }
-
-                if (t === 'ddsMeterMinus' || t === 'ddsPwmMeterMinus' || t === 'ddsOscGnd') {
-                    const laneX = Math.min(p1.x, p2.x) - 28;
-                    wire.via = [
-                        { x: laneX, y: p1.y },
-                        { x: laneX, y: p2.y }
-                    ];
-                    return;
-                }
-
-                if (t === 'ddsPwmMeterPlus' || t === 'ddsOscPwm') {
-                    const laneX = p1.x + 32;
-                    wire.via = [
-                        { x: laneX, y: p1.y },
-                        { x: laneX, y: p2.y }
-                    ];
-                    return;
-                }
-
-                if (t === 'ddsLadderTop') {
-                    wire.via = [{ x: p2.x - 26, y: p1.y }];
-                    return;
-                }
-
-                if (t === 'ddsLadderJoinPrev' || t === 'ddsLadderJoinNext' || t === 'ddsLadderDown0' || t === 'ddsLadderBottomJoin') {
-                    wire.via = [
-                        { x: p1.x + 22, y: p1.y },
-                        { x: p1.x + 22, y: p2.y }
-                    ];
-                    return;
-                }
-
-                if (t === 'ddsLadderGnd') {
-                    wire.via = [
-                        { x: p1.x + 22, y: p1.y },
-                        { x: p1.x + 22, y: p2.y - 28 },
-                        { x: p2.x, y: p2.y - 28 }
-                    ];
-                    return;
-                }
-
-                if (t === 'ddsPwmRcNode' || t === 'ddsPwmCapGnd' || t === 'ddsOpampInput' || t === 'ddsFeedbackOut') {
-                    wire.via = [];
-                }
-            });
-        }
-
-        function applySimpleVoltmeterRoutes() {
-            const getPos = (wire, endpoint) => {
-                const node = endpoint === 'from' ? wire.from : wire.to;
-                return getMixedPinPosition(node.compId, node.pinId);
-            };
-
-            mixedState.wires.forEach(wire => {
-                if (!wire.route || !String(wire.route.type || '').startsWith('volt')) return;
-                const p1 = getPos(wire, 'from');
-                const p2 = getPos(wire, 'to');
-                if (!p1 || !p2) return;
-
-                const t = wire.route.type;
-                if (t === 'voltPotToAdc') {
-                    const laneX = p1.x + 18;
-                    const laneY = p2.y - 18;
-                    const entryX = p2.x - 26;
-                    wire.via = [
-                        { x: laneX, y: p1.y },
-                        { x: laneX, y: laneY },
-                        { x: entryX, y: laneY },
-                        { x: entryX, y: p2.y }
-                    ];
-                    return;
-                }
-
-                if (t === 'voltPotToMeter') {
-                    const laneX = p1.x + 32;
-                    const laneY = p2.y - 22;
-                    const entryX = p2.x - 26;
-                    wire.via = [
-                        { x: laneX, y: p1.y },
-                        { x: laneX, y: laneY },
-                        { x: entryX, y: laneY },
-                        { x: entryX, y: p2.y }
-                    ];
-                    return;
-                }
-
-                if (t === 'voltPotToGround') {
-                    const laneX = p1.x + 22;
-                    const laneY = p2.y + 12;
-                    wire.via = [
-                        { x: laneX, y: p1.y },
-                        { x: laneX, y: laneY },
-                        { x: p2.x, y: laneY }
-                    ];
-                    return;
-                }
-
-                if (t === 'voltGndToAdc') {
-                    const laneX = p1.x + 64;
-                    const laneY = p2.y + 18;
-                    const entryX = p2.x - 24;
-                    wire.via = [
-                        { x: laneX, y: p1.y },
-                        { x: laneX, y: laneY },
-                        { x: entryX, y: laneY },
-                        { x: entryX, y: p2.y }
-                    ];
-                    return;
-                }
-
-                if (t === 'voltGndToMeter') {
-                    const laneX = p1.x + 26;
-                    const laneY = p2.y + 20;
-                    const entryX = p2.x - 24;
-                    wire.via = [
-                        { x: laneX, y: p1.y },
-                        { x: laneX, y: laneY },
-                        { x: entryX, y: laneY },
-                        { x: entryX, y: p2.y }
-                    ];
-                    return;
-                }
-
-                if (t === 'voltAdcToFpga') {
-                    const laneX = p1.x + 42;
-                    wire.via = [
-                        { x: laneX, y: p1.y },
-                        { x: laneX, y: p2.y }
-                    ];
-                    return;
-                }
-
-                if (t === 'voltSegBus') {
-                    const idx = Math.max(0, Math.min(4, parseInt(wire.route.index, 10) || 0));
-                    const laneX = p1.x + 36 + idx * 12;
-                    const laneY = [246, 278, 320, 362, 394][idx];
-                    const entryX = p2.x - 30;
-                    wire.via = [
-                        { x: laneX, y: p1.y },
-                        { x: laneX, y: laneY },
-                        { x: entryX, y: laneY },
-                        { x: entryX, y: p2.y }
-                    ];
-                    return;
-                }
-            });
         }
 
         function addMixedComponent(type) {
@@ -10636,7 +10479,7 @@
 
         function getDdsDaTapLaneX(p1, bit) {
             const laneIndex = 9 - Math.max(0, Math.min(9, parseInt(bit, 10) || 0));
-            return p1.x + 56 + laneIndex * 34;
+            return p1.x + 104 + Math.min(laneIndex,9-laneIndex) * 68;
         }
 
         function generateDdsSignalGeneratorPresetHdl() {
@@ -11090,19 +10933,18 @@ endmodule`;
 
                     <g opacity="0.95">
                         <rect x="980" y="300" width="1650" height="760" rx="36" fill="rgba(15,23,42,0.2)" />
-                        <rect x="1020" y="520" width="1240" height="280" rx="36" fill="url(#traffic-road-surface)" filter="url(#traffic-shadow)" />
-                        <rect x="1510" y="280" width="310" height="820" rx="36" fill="url(#traffic-road-side)" filter="url(#traffic-shadow)" />
+                        <rect x="1020" y="520" width="1150" height="280" rx="36" fill="url(#traffic-road-surface)" filter="url(#traffic-shadow)" />
+                        <rect x="1510" y="280" width="310" height="622" rx="36" fill="url(#traffic-road-side)" filter="url(#traffic-shadow)" />
                         <rect x="1468" y="478" width="394" height="364" rx="28" fill="rgba(71,85,105,0.28)" />
 
                         <rect x="1070" y="655" width="165" height="10" rx="5" fill="rgba(226,232,240,0.78)" />
                         <rect x="1285" y="655" width="165" height="10" rx="5" fill="rgba(226,232,240,0.78)" />
                         <rect x="1870" y="655" width="165" height="10" rx="5" fill="rgba(226,232,240,0.78)" />
-                        <rect x="2085" y="655" width="125" height="10" rx="5" fill="rgba(226,232,240,0.78)" />
+                        <rect x="2075" y="655" width="64" height="10" rx="5" fill="rgba(226,232,240,0.78)" />
 
                         <rect x="1658" y="320" width="10" height="110" rx="5" fill="rgba(226,232,240,0.78)" />
                         <rect x="1658" y="470" width="10" height="70" rx="5" fill="rgba(226,232,240,0.78)" />
                         <rect x="1658" y="808" width="10" height="70" rx="5" fill="rgba(226,232,240,0.78)" />
-                        <rect x="1658" y="918" width="10" height="110" rx="5" fill="rgba(226,232,240,0.78)" />
 
                         <g opacity="0.94">
                             <rect x="1376" y="448" width="12" height="118" rx="4" fill="rgba(248,250,252,0.95)" />
@@ -11123,10 +10965,10 @@ endmodule`;
                         <rect x="1320" y="585" width="112" height="8" rx="4" fill="rgba(248,250,252,0.92)" />
                         <rect x="1882" y="585" width="112" height="8" rx="4" fill="rgba(248,250,252,0.92)" />
                         <rect x="1606" y="405" width="8" height="112" rx="4" fill="rgba(248,250,252,0.92)" />
-                        <rect x="1606" y="882" width="8" height="112" rx="4" fill="rgba(248,250,252,0.92)" />
+                        <rect x="1606" y="790" width="8" height="78" rx="4" fill="rgba(248,250,252,0.92)" />
 
                         <text x="1155" y="860" fill="rgba(186,230,253,0.9)" font-size="34" font-weight="700" letter-spacing="12">MAIN ROAD</text>
-                        <text x="1888" y="992" fill="rgba(186,230,253,0.82)" font-size="30" font-weight="700" letter-spacing="9" transform="rotate(-90 1888 992)">SIDE ROAD</text>
+                        <text x="1856" y="464" fill="rgba(186,230,253,0.82)" font-size="30" font-weight="700" letter-spacing="7">SIDE ROAD</text>
                     </g>
                 </svg>`;
         }
@@ -11463,6 +11305,7 @@ endmodule`;
             const svg = document.getElementById('mixed-wires');
             if (!svg) return;
             svg.innerHTML = '';
+            const tracks = [];
 
             mixedState.wires.forEach(w => {
                 const p1 = getMixedPinPosition(w.from.compId, w.from.pinId);
@@ -11470,7 +11313,14 @@ endmodule`;
                 if (!p1 || !p2) return;
 
                 const points = getMixedRenderedWirePoints(w, p1, p2);
-                const path = pointsToPath(points);
+                const analogPreset = /^(dds|volt)/.test(w.route?.type);
+                const bundled = analogPreset || ['trafficLightAnalyzer','trafficSignalFanout','ledFanout','analyzerFanout'].includes(w.route?.type);
+                const path = bundled ? LogicDrawing.wire(points) : pointsToPath(points);
+                if (bundled) {
+                    tracks.push({from:w.from,points,domain:w.domain});
+                    if (w.route.type === 'voltPotToGround') tracks.push({from:w.to,points:points.slice().reverse(),domain:w.domain});
+                    svg.append(LogicDrawing.underlay(path,10));
+                }
                 const hit = document.createElementNS('http://www.w3.org/2000/svg', 'path');
                 hit.setAttribute('d', path);
                 hit.setAttribute('class', 'mixed-wire-hit');
@@ -11501,6 +11351,8 @@ endmodule`;
                 vis.setAttribute('class', `mixed-wire-path ${w.domain} ${mixedState.selectedWire === w.id ? 'selected' : ''}`);
                 svg.appendChild(vis);
             });
+            LogicDrawing.junctions(svg,tracks.filter(t=>t.domain==='digital'),'#65ee9c',6);
+            LogicDrawing.junctions(svg,tracks.filter(t=>t.domain==='analog'),'#fbbf24',6);
         }
 
         function getMixedRenderedWirePoints(w, p1, p2, options = {}) {
@@ -11511,260 +11363,49 @@ endmodule`;
                 return routeAnchors([p1, ...w.via, p2]);
             }
 
-            if (!forceAuto && w?.route?.type === 'analyzerFanout') {
-                const idx = Math.max(0, parseInt(w.route.index, 10) || 0);
-                const dir = p2.x >= p1.x ? 1 : -1;
-                const startX = p1.x + dir * (34 + idx * 12);
-                const endX = p2.x - dir * 26;
-                const laneY = p2.y;
-                return routeAnchors([
-                    p1,
-                    { x: startX, y: p1.y },
-                    { x: startX, y: laneY },
-                    { x: endX, y: laneY },
-                    p2
-                ]);
+            if (!forceAuto && ['analyzerFanout','trafficLightAnalyzer'].includes(w.route?.type)) {
+                // Branch probes sit directly opposite the FPGA, in pin order.
+                return routeAnchors([p1, {x:p2.x - 36,y:p1.y}, {x:p2.x - 36,y:p2.y}, p2]);
             }
-            if (!forceAuto && w?.route?.type === 'ledFanout') {
-                const idx = Math.max(0, parseInt(w.route.index, 10) || 0);
-                const laneX = Math.min(p1.x, p2.x) + 72 + idx * 18;
-                const approachX = p2.x - 34;
-                return routeAnchors([
-                    p1,
-                    { x: laneX, y: p1.y },
-                    { x: laneX, y: p2.y },
-                    { x: approachX, y: p2.y },
-                    p2
-                ]);
+            if (!forceAuto && ['ledFanout','trafficSignalFanout'].includes(w.route?.type)) {
+                const traffic = w.route.type === 'trafficSignalFanout';
+                const count = traffic ? 3 : 4;
+                const index = traffic ? w.route.lane : w.route.index % count;
+                // Mirrored bends keep the upper and lower bundles in pin order.
+                const lane = p2.y < p1.y ? index : count - 1 - index;
+                const x = p1.x + 70 + lane * 34;
+                return routeAnchors([p1, { x, y: p1.y }, { x, y: p2.y }, p2]);
             }
-            if (!forceAuto && w?.route?.type === 'trafficSignalFanout') {
-                const lane = Math.max(0, Math.min(2, parseInt(w.route.lane, 10) || 0));
-                const group = String(w.route.group || 'main');
-                const laneX = p1.x + 116 + lane * 20 + (group === 'side' ? 30 : 0);
-                if (group === 'main') {
-                    const laneY = p2.y - 130 + lane * 14;
-                    const entryX = p2.x - 32;
-                    return routeAnchors([
-                        p1,
-                        { x: laneX, y: p1.y },
-                        { x: laneX, y: laneY },
-                        { x: entryX, y: laneY },
-                        { x: entryX, y: p2.y },
-                        p2
-                    ]);
+            if (!forceAuto && w.route?.type) {
+                const t = w.route.type;
+                const elbow = x => routeAnchors([p1,{x,y:p1.y},{x,y:p2.y},p2]);
+                const shelf = y => routeAnchors([p1,{x:p1.x,y},{x:p2.x,y},p2]);
+                // Keep the R-2R taps in descending bit order. Separate the
+                // filtered PWM output from the ladder and the ground return.
+                if (t === 'ddsDaTap') return elbow(getDdsDaTapLaneX(p1,w.route.bit));
+                if (t === 'ddsNodeLink' || t === 'ddsOpampVcc') return elbow(p2.x);
+                if (t === 'ddsOpampGnd') {
+                    const x = p2.x + 78, y = p2.y + 42;
+                    return routeAnchors([p1,{x,y:p1.y},{x,y},{x:p2.x,y},p2]);
                 }
-                const laneY = p2.y + 130 - lane * 14;
-                const entryX = p2.x - 32;
-                return routeAnchors([
-                    p1,
-                    { x: laneX, y: p1.y },
-                    { x: laneX, y: laneY },
-                    { x: entryX, y: laneY },
-                    { x: entryX, y: p2.y },
-                    p2
-                ]);
-            }
-            if (!forceAuto && w?.route?.type === 'trafficLightAnalyzer') {
-                const idx = Math.max(0, parseInt(w.route.index, 10) || 0);
-                const laneX = p1.x + 48 + idx * 16;
-                const entryX = p2.x - 28;
-                return routeAnchors([
-                    p1,
-                    { x: laneX, y: p1.y },
-                    { x: laneX, y: p2.y },
-                    { x: entryX, y: p2.y },
-                    p2
-                ]);
-            }
-            if (!forceAuto && w?.route?.type === 'ddsDaTap') {
-                const bit = Math.max(0, Math.min(9, parseInt(w.route.bit, 10) || 0));
-                const laneX = getDdsDaTapLaneX(p1, bit);
-                const entryX = p2.x - 44;
-                return routeAnchors([
-                    p1,
-                    { x: laneX, y: p1.y },
-                    { x: laneX, y: p2.y },
-                    { x: entryX, y: p2.y },
-                    p2
-                ]);
-            }
-            if (!forceAuto && w?.route?.type === 'ddsNodeLink') {
-                const laneX = p2.x - 26;
-                return routeAnchors([p1, { x: laneX, y: p1.y }, p2]);
-            }
-            if (!forceAuto && w?.route?.type === 'ddsPwmOut') {
-                const laneX = p1.x + 46;
-                const entryX = p2.x - 30;
-                return routeAnchors([
-                    p1,
-                    { x: laneX, y: p1.y },
-                    { x: laneX, y: p2.y },
-                    { x: entryX, y: p2.y },
-                    p2
-                ]);
-            }
-            if (!forceAuto && w?.route?.type === 'ddsFeedbackIn') {
-                const outerX = Math.max(p1.x, p2.x) + 36;
-                const laneY = p2.y + 30;
-                return routeAnchors([
-                    p1,
-                    { x: outerX, y: p1.y },
-                    { x: outerX, y: laneY },
-                    { x: p2.x - 26, y: laneY },
-                    { x: p2.x - 26, y: p2.y },
-                    p2
-                ]);
-            }
-            if (!forceAuto && w?.route?.type === 'ddsOpampVcc') {
-                return routeAnchors([
-                    p1,
-                    { x: p1.x + 40, y: p1.y },
-                    { x: p1.x + 40, y: p2.y - 24 },
-                    { x: p2.x, y: p2.y - 24 },
-                    p2
-                ]);
-            }
-            if (!forceAuto && w?.route?.type === 'ddsOpampGnd') {
-                return routeAnchors([
-                    p1,
-                    { x: p1.x - 24, y: p1.y },
-                    { x: p1.x - 24, y: p2.y + 24 },
-                    { x: p2.x, y: p2.y + 24 },
-                    p2
-                ]);
-            }
-            if (!forceAuto && (w?.route?.type === 'ddsOscOut' || w?.route?.type === 'ddsMeterPlus')) {
-                const laneX = p1.x + 46;
-                return routeAnchors([
-                    p1,
-                    { x: laneX, y: p1.y },
-                    { x: laneX, y: p2.y },
-                    p2
-                ]);
-            }
-            if (!forceAuto && (w?.route?.type === 'ddsMeterMinus' || w?.route?.type === 'ddsPwmMeterMinus' || w?.route?.type === 'ddsOscGnd')) {
-                const laneX = Math.min(p1.x, p2.x) - 28;
-                return routeAnchors([
-                    p1,
-                    { x: laneX, y: p1.y },
-                    { x: laneX, y: p2.y },
-                    p2
-                ]);
-            }
-            if (!forceAuto && (w?.route?.type === 'ddsPwmMeterPlus' || w?.route?.type === 'ddsOscPwm')) {
-                const laneX = p1.x + 32;
-                return routeAnchors([
-                    p1,
-                    { x: laneX, y: p1.y },
-                    { x: laneX, y: p2.y },
-                    p2
-                ]);
-            }
-            if (!forceAuto && w?.route?.type === 'ddsLadderTop') {
-                return routeAnchors([p1, { x: p2.x - 26, y: p1.y }, p2]);
-            }
-            if (!forceAuto && (w?.route?.type === 'ddsLadderJoinPrev' || w?.route?.type === 'ddsLadderJoinNext' || w?.route?.type === 'ddsLadderDown0' || w?.route?.type === 'ddsLadderBottomJoin')) {
-                return routeAnchors([
-                    p1,
-                    { x: p1.x + 22, y: p1.y },
-                    { x: p1.x + 22, y: p2.y },
-                    p2
-                ]);
-            }
-            if (!forceAuto && w?.route?.type === 'ddsLadderGnd') {
-                return routeAnchors([
-                    p1,
-                    { x: p1.x + 22, y: p1.y },
-                    { x: p1.x + 22, y: p2.y - 28 },
-                    { x: p2.x, y: p2.y - 28 },
-                    p2
-                ]);
-            }
-            if (!forceAuto && w?.route?.type === 'voltPotToAdc') {
-                const laneX = p1.x + 18;
-                const laneY = p2.y - 18;
-                const entryX = p2.x - 26;
-                return routeAnchors([
-                    p1,
-                    { x: laneX, y: p1.y },
-                    { x: laneX, y: laneY },
-                    { x: entryX, y: laneY },
-                    { x: entryX, y: p2.y },
-                    p2
-                ]);
-            }
-            if (!forceAuto && w?.route?.type === 'voltPotToMeter') {
-                const laneX = p1.x + 32;
-                const laneY = p2.y - 22;
-                const entryX = p2.x - 26;
-                return routeAnchors([
-                    p1,
-                    { x: laneX, y: p1.y },
-                    { x: laneX, y: laneY },
-                    { x: entryX, y: laneY },
-                    { x: entryX, y: p2.y },
-                    p2
-                ]);
-            }
-            if (!forceAuto && w?.route?.type === 'voltPotToGround') {
-                const laneX = p1.x + 22;
-                const laneY = p2.y + 12;
-                return routeAnchors([
-                    p1,
-                    { x: laneX, y: p1.y },
-                    { x: laneX, y: laneY },
-                    { x: p2.x, y: laneY },
-                    p2
-                ]);
-            }
-            if (!forceAuto && w?.route?.type === 'voltGndToAdc') {
-                const laneX = p1.x + 64;
-                const laneY = p2.y + 18;
-                const entryX = p2.x - 24;
-                return routeAnchors([
-                    p1,
-                    { x: laneX, y: p1.y },
-                    { x: laneX, y: laneY },
-                    { x: entryX, y: laneY },
-                    { x: entryX, y: p2.y },
-                    p2
-                ]);
-            }
-            if (!forceAuto && w?.route?.type === 'voltGndToMeter') {
-                const laneX = p1.x + 26;
-                const laneY = p2.y + 20;
-                const entryX = p2.x - 24;
-                return routeAnchors([
-                    p1,
-                    { x: laneX, y: p1.y },
-                    { x: laneX, y: laneY },
-                    { x: entryX, y: laneY },
-                    { x: entryX, y: p2.y },
-                    p2
-                ]);
-            }
-            if (!forceAuto && w?.route?.type === 'voltAdcToFpga') {
-                const laneX = p1.x + 42;
-                return routeAnchors([
-                    p1,
-                    { x: laneX, y: p1.y },
-                    { x: laneX, y: p2.y },
-                    p2
-                ]);
-            }
-            if (!forceAuto && w?.route?.type === 'voltSegBus') {
-                const idx = Math.max(0, Math.min(4, parseInt(w.route.index, 10) || 0));
-                const laneX = p1.x + 36 + idx * 12;
-                const laneY = [246, 278, 320, 362, 394][idx];
-                const entryX = p2.x - 30;
-                return routeAnchors([
-                    p1,
-                    { x: laneX, y: p1.y },
-                    { x: laneX, y: laneY },
-                    { x: entryX, y: laneY },
-                    { x: entryX, y: p2.y },
-                    p2
-                ]);
+                if (t === 'ddsPwmOut') return elbow(p1.x + 46);
+                if (t === 'ddsFeedbackIn') return elbow(p2.x - 36);
+                if (t === 'ddsFeedbackOut' || t === 'ddsMeterPlus' || t === 'ddsOscOut') return elbow(p1.x + 78);
+                if (t === 'ddsOscGnd' || t === 'ddsMeterMinus') return elbow(p1.x + 328);
+                if (t === 'ddsOscPwm') return elbow(p2.x - 140);
+                if (t === 'ddsPwmMeterMinus') return elbow(p2.x - 64);
+                if (t === 'ddsLadderGnd') return shelf(p2.y);
+                if (t === 'voltPotToAdc' || t === 'voltPotToMeter') return elbow(p1.x + 86);
+                if (t === 'voltPotToGround') return elbow(p2.x);
+                if (t === 'voltGndToAdc' || t === 'voltGndToMeter') return elbow(p1.x);
+                if (t === 'voltSegBus') {
+                    const idx = w.route.index;
+                    if (!idx) return routeAnchors([p1,p2]);
+                    const near = idx === 1 || idx === 3;
+                    const x = p1.x + (near ? 78 : 40);
+                    const y = p2.y + (idx <= 2 ? -1 : 1) * (near ? 86 : 126);
+                    return routeAnchors([p1,{x,y:p1.y},{x,y},{x:p2.x-32,y},{x:p2.x-32,y:p2.y},p2]);
+                }
             }
             return chooseOrthoPoints(p1, p2, obstacles);
         }

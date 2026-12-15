@@ -137,5 +137,34 @@ const LogicDrawing = (() => {
     port(out,root.y,outputName,true);
     board.append(svg);
   }
-  return {symbol,wire,preview};
+  // A dot denotes an actual split of one driver. Wires that just cross get
+  // a small gap from the under-stroke, never a junction.
+  function junctions(svg,tracks,color,radius) {
+    const seen=new Set(), sources=new Map();
+    for(const {from,points} of tracks) {
+      const key=from.compId+'_'+from.pinId;
+      if(!sources.has(key)) sources.set(key,[]);
+      const peers=sources.get(key);
+      for(const other of peers) {
+        let i=1;
+        while(i<points.length&&i<other.length&&points[i].x===other[i].x&&points[i].y===other[i].y) i++;
+        if(i===points.length||i===other.length) continue;
+        const a=points[i-1], b=points[i], c=other[i];
+        const sameRay=(b.x-a.x)*(c.x-a.x)>0||(b.y-a.y)*(c.y-a.y)>0;
+        if(!sameRay&&i===1) continue;
+        const p=!sameRay?a:Math.hypot(b.x-a.x,b.y-a.y)<Math.hypot(c.x-a.x,c.y-a.y)?b:c;
+        const point=p.x+','+p.y;
+        if(seen.has(point)) continue;
+        seen.add(point);
+        svg.append(node('circle',{cx:p.x,cy:p.y,r:radius,fill:color,'pointer-events':'none'}));
+      }
+      peers.push(points);
+    }
+  }
+
+  function underlay(path,width) {
+    return node('path',{d:path,stroke:'#041020','stroke-width':width,fill:'none','stroke-linejoin':'round','pointer-events':'none'});
+  }
+
+  return {node,symbol,wire,preview,junctions,underlay};
 })();

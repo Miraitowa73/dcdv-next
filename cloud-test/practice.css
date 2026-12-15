@@ -58,6 +58,17 @@
 #practice-table .exercise th,#practice-table .exercise td {padding:7px 8px;text-align:center;vertical-align:middle;white-space:nowrap}
 #practice-table .exercise th {position:sticky;top:0;z-index:1;background:#142238;color:var(--muted)}
 #practice-table .exercise .target {color:var(--accent)}
+#practice-table .exercise.byte-exercise :is(th,td) {padding-inline:3px}
+#view-diagram {container-type:inline-size}
+@container (max-width:660px) {
+  #palette>div:first-child {gap:4px}
+  #palette>div:first-child button {padding-inline:7px}
+  #palette>div:first-child .example-launch {gap:4px}
+}
+@media(max-width:1350px) {
+  #practice-table .exercise.byte-exercise :is(th,td) {font-size:11px}
+}
+.sch-gate.sch-port:has(.sch-label-editable) span {padding-inline:2px}
 .practice-cell {padding:5px 7px;min-height:32px;text-align:center;color:#f1f5f9;background:#081224;border:1px solid #455873;border-radius:6px;font:14px/1.45 Consolas,monospace}
 .practice-cell:focus {outline:2px solid #22d3ee;outline-offset:1px}
 .practice-cell.wrong,.practice-cell.invalid {border-color:#fb923c;background:#321d22}
@@ -210,6 +221,9 @@
 .sch-gate.sch-port span {font:700 15px/1.1 Consolas,monospace;max-width:100%;padding:0 4px;overflow:hidden;text-overflow:ellipsis}
 .sch-gate.sch-port .sch-label-editable {background:none;box-shadow:none}
 .sch-gate.sch-port:hover span {max-width:none;background:inherit;border-radius:6px;overflow:visible}
+@media(max-height:810px) {
+  #sch-empty-state .diagram-empty-card {padding:14px 20px;margin-top:66px}
+}
 .sch-gate.sch-output {background:#56d8fb;box-shadow:none}
 .sch-gate.sch-output span {color:#062033}
 .sch-gate.sch-input span {color:#cef4ff}
@@ -236,4 +250,78 @@
 @media (min-width:1024px) and (max-height:750px) {
   #view-logic .logic-board {padding:8px 12px 10px}
   #view-logic>div:first-child {margin-bottom:10px}
+}
+/* Editable examples. The diagrams share gate geometry and colours with the canvas. */
+.example-launch,.example-find,.example-header,.example-header>div,.example-tools,.example-kinds,.example-name,#example-confirm form {
+  display:flex; align-items:center; gap:8px
+}
+.example-launch,#example-replace {
+  color:#8deaff;background:#0b344c;border:1px solid #236783;border-radius:7px;
+  padding:6px 12px;font-size:13px;line-height:18px;font-weight:600;white-space:nowrap
+}
+.example-launch:hover,#example-replace:hover {background:#104965;border-color:#59ceef}
+.example-launch svg,.example-find svg {width:16px;height:16px}
+#example-library,#example-confirm {
+  color:#e8f1ff;background:#0b1526;color-scheme:dark;border:1px solid #2b4058;border-radius:18px;
+  padding:0;margin:auto;box-shadow:0 26px 90px #0009
+}
+#example-library::backdrop,#example-confirm::backdrop {background:#010715b8;backdrop-filter:blur(5px)}
+#example-library[open] {display:flex;flex-direction:column;width:min(1060px,94vw);height:min(840px,91dvh)}
+.example-header,.example-name {justify-content:space-between}
+.example-header {padding:20px 24px 16px}
+.example-header h2 {font-size:22px;font-weight:650;letter-spacing:.02em}
+#example-count {color:#94b0ca;font-size:13px;margin-left:6px}
+.example-close {border-radius:8px;padding:6px;color:#9eb0c8}
+.example-close svg {width:20px;height:20px}
+.example-close:hover,.example-kinds button:hover {color:#edf9ff;background:#1a2f45}
+.example-tools {padding:0 24px 18px;gap:12px;flex-wrap:wrap;font-size:13px}
+.example-kinds,.example-find,#example-group {border:1px solid #2c3d55;background:#060f1f;border-radius:9px;color:#b8cbe1;height:38px}
+.example-kinds {padding:3px;gap:2px}
+.example-kinds button {padding:0 16px;height:100%;border-radius:6px;white-space:nowrap}
+.example-kinds button[aria-pressed=true] {background:#113951;color:#7ae6ff}
+#example-group {padding:0 12px}
+.example-find {padding:0 12px;margin-left:auto;flex:0 1 268px}
+.example-find input {min-width:0;background:none;flex:1;outline:0;color:#e5f5ff}
+.example-find:focus-within,#example-library button:focus-visible,#example-confirm button:focus-visible {outline:2px solid #4ed4ff;outline-offset:2px}
+#example-list {overflow:auto;overscroll-behavior:contain;padding:2px 24px 20px;flex:1}
+#example-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.example-card:not([hidden]) {display:flex;flex-direction:column}
+.example-card {
+  background:#111f33;border:1px solid #263b53;border-radius:13px;text-align:left;overflow:hidden;
+  transition:border-color .16s,background-color .16s
+}
+.example-card:hover {border-color:#4bc7ed;background:#132b41}
+.example-card .example-figure {width:100%;height:clamp(112px,16vh,150px);padding:10px 15px;flex:none;border:0;border-radius:0;background:#060f1f;overflow:hidden}
+.example-figure svg.logic-tree {width:100%;height:100%}
+.example-figure .logic-tree .preview-wire,.example-figure .logic-symbol path,.example-figure .logic-symbol circle {vector-effect:non-scaling-stroke;stroke-width:1.35px}
+.example-name {width:100%;padding:12px 15px 0;font-size:15px}
+.example-name span {color:#5d93ae;font-size:18px;line-height:1}
+.example-card:hover .example-name span {color:#56deff}
+.example-note {padding:4px 15px 14px;color:#a5bad3;font-size:12px;line-height:1.65}
+#example-library footer {padding:11px 24px;border-top:1px solid #23354c;font-size:12px;color:#9cb4cd}
+#example-empty {text-align:center;padding:60px 14px;color:#9eb5cf}
+#example-reset {color:#74dfff}
+#example-confirm {padding:24px;width:min(420px,90vw)}
+#example-confirm h3 {font-weight:600;font-size:17px}
+#example-confirm p {margin:10px 0 24px;color:#afc3da;font-size:14px}
+#example-confirm form {justify-content:flex-end;gap:20px;font-size:13px}
+@media(max-width:900px){
+  #example-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .example-tools {gap:8px}
+  .example-find {flex:1 1 160px;min-width:0}
+}
+@media(max-width:650px){
+  #example-grid {grid-template-columns:1fr;gap:12px}
+  .example-header,.example-tools,#example-list,#example-library footer {padding-left:14px;padding-right:14px}
+  .example-header {padding-top:12px;padding-bottom:10px}
+  .example-header h2 {font-size:18px}
+  .example-tools {padding-bottom:12px}
+  .example-kinds {width:100%}
+  .example-kinds button {flex:auto}
+  #example-group {padding:0 5px}
+  .example-find {flex-basis:100px}
+}
+@media(prefers-reduced-motion:no-preference) {
+  #example-library[open] {animation:example-open .16s ease-out}
+  @keyframes example-open {from {opacity:0;transform:translateY(6px)}}
 }

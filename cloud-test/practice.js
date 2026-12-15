@@ -235,7 +235,9 @@ const PracticeWorkspace = (() => {
     save(); definition=structuredClone(def);
     invalidateCompiledDesign('请编写代码后进行检查。');setCompileConsoleEntries([]);
     $('practice-detail').close();waveData.signals=[];waveData.steps=16;
-    const title=def.expression||def.description||def.type+' · '+(def.states?def.states.length+' 个状态':def.components?.length+' 个器件');
+    const example=GateExamples.identify(def);
+    if(def.type==='电路原理图') updateDefineModeGuide();
+    const title=def.expression||def.description||example?.title||def.type+' · '+(def.states?def.states.length+' 个状态':def.components?.length+' 个器件');
     log.start(title,definition);
     // A compact key plus full equality check protects against hash collisions.
     const hash=Array.from(version).reduce((v,c)=>Math.imul(v^c.codePointAt(0),16777619),2166136261)>>>0;
@@ -336,6 +338,7 @@ const PracticeWorkspace = (() => {
   }
   function renderTable() {
     const node=$('table-panel-content'), f=draft.feedback;
+    const packed=lesson.byteFields;
     $('table-panel-title').textContent=(lesson.seq?'状态表':'真值表')+'练习';
     $('practice-tools').hidden=!lesson.rows.length;
     $('practice-score').textContent=f?(f.changed?'已修改 · 待检查':f.summary):'';
@@ -348,11 +351,11 @@ const PracticeWorkspace = (() => {
         const id=r+':'+c, result=f?.results[id]||'', wide=lesson.seq&&c===0||String(expected).length>1;
         const msg=({wrong:'需修改',invalid:'格式有误',blank:'未填',ok:'正确'})[result]||'';
         const detail=f?.errors[id]||'';
-        return `<td class="answer-cell"><input autocomplete="off" aria-label="第 ${r+1} 行 ${esc(lesson.fields[c])}" aria-invalid="${['wrong','invalid'].includes(result)}" data-cell="${id}" class="practice-cell ${result}" maxlength="64" style="width:${wide?'5.4rem':'2.85rem'}" value="${esc(draft.values[id]||'')}"><small class="${result}">${msg}${detail?' · '+esc(detail):''}</small></td>`;
+        return `<td class="answer-cell"><input autocomplete="off" aria-label="第 ${r+1} 行 ${esc(lesson.fields[c])}" aria-invalid="${['wrong','invalid'].includes(result)}" data-cell="${id}" class="practice-cell ${result}" maxlength="64" style="width:${packed?'4.9rem':wide?'5.4rem':'2.85rem'}" value="${esc(draft.values[id]||'')}"><small class="${result}">${msg}${detail?' · '+esc(detail):''}</small></td>`;
       }).join('');
       return '<tr>'+row.given.map(v=>'<td>'+esc(v)+'</td>').join('')+fields+`<td><button class="practice-link" data-answer="${r}" aria-label="查看第 ${r+1} 行解析">查看</button></td></tr>`;
     });
-    node.insertAdjacentHTML('beforeend','<table class="dcdv-table exercise"><thead><tr>'+th+'</tr></thead><tbody>'+rows.join('')+'</tbody></table>');
+    node.insertAdjacentHTML('beforeend','<table class="dcdv-table exercise'+(packed?' byte-exercise':'')+'"><thead><tr>'+th+'</tr></thead><tbody>'+rows.join('')+'</tbody></table>');
   }
   function checkTable() {
     const submission=crypto.randomUUID();
