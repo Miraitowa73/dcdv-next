@@ -1,6 +1,6 @@
 {
   "status": "test-deployed-production-domain-pending",
-  "verifiedAt": "2026-11-11T11:27:33.939Z",
+  "verifiedAt": "2026-12-15T04:49:18.787Z",
   "region": "cn-hangzhou",
   "instanceName": "dcdv-accounts",
   "instanceType": "CU-capacity",
@@ -45,7 +45,9 @@
       "DCDV_TABLE_PREFIX": "dcdv_",
       "DCDV_ACCOUNT_ORIGINS": "https://miraitowa73.github.io"
     },
-    "policyVersion": "v2"
+    "policyVersion": "v3",
+    "prePracticeSnapshot": "1",
+    "practiceSnapshot": "2"
   },
   "tables": [
     {
@@ -92,6 +94,15 @@
       },
       "timeToLive": -1,
       "maxVersions": 1
+    },
+    {
+      "name": "dcdv_practice",
+      "primaryKey": {
+        "name": "key",
+        "type": "STRING"
+      },
+      "timeToLive": -1,
+      "maxVersions": 1
     }
   ],
   "tableReservedReadCU": 0,
@@ -99,7 +110,7 @@
   "indexes": [],
   "testApiOrigin": "https://dcdv-ne-account-mswdnmdfrd.cn-hangzhou.fcapp.run",
   "testFrontendUrl": "https://miraitowa73.github.io/dcdv-next/cloud-test/",
-  "deploymentZipSha256": "cdb95431fe13c6443118598e35462be4ee2fe9c3c7f385bb28ad98c1c8fb29e6",
+  "deploymentZipSha256": "57eb9fadac242fbbbb98c66fe295027464deece40e791bcf8448916e493019e8",
   "productionDomainStatus": "User has no domain and requested test deployment only on 2026-10-10.",
   "accountApiOrigin": null
 }
