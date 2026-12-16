@@ -170,7 +170,7 @@ function resolvePublicStaticPath(projectRoot, pathname) {
     'practice.css', 'logic-preview.js', 'gate-examples.js', 'practice-core.js', 'practice-lesson.js',
     'practice-log.js', 'practice.js', 'practice-history.js', 'vendor/xlsx.full.min.js',
   ];
-  if (['/cloud-test/management.html', '/app/verilog-highlight.js', '/app/verilog-highlight.css'].includes(pathname)
+  if (['/cloud-test/management.html', '/app/verilog-highlight.js', '/app/verilog-highlight.css', '/app/pwm-piano.js'].includes(pathname)
     || publicModules.some(file => pathname === '/app/' + file || pathname === '/cloud-test/' + file)) {
     return path.join(projectRoot, pathname.slice(1));
   }

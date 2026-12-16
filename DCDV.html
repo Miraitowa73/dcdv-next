@@ -1706,10 +1706,41 @@
             background: linear-gradient(135deg, rgba(34,211,238,0.05), transparent 38%, transparent 62%, rgba(245,158,11,0.04));
             pointer-events: none;
         }
+        #mixed-case-panel {
+            display: flex;
+            flex-direction: column;
+            max-height: calc(100% - 198px);
+        }
+        #mixed-case-panel .mixed-panel-head, .mixed-case-btn { flex-shrink: 0; }
         .mixed-case-stack {
+            overflow-y: auto;
             display: flex;
             flex-direction: column;
             gap: 12px;
+        }
+        #piano-duty:not([hidden]) {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            color: #bae6fd;
+        }
+        #piano-duty button { flex: 1; font-variant-numeric: tabular-nums; }
+        #piano-duty button[aria-pressed="true"] {
+            background: #0c4a6e;
+            color: #cffafe;
+            border-color: #22d3ee;
+        }
+        #tab-mixed.piano-case .mixed-console-bar > div:first-child { display: none; }
+        #tab-mixed.piano-case .mixed-console-bar > div:last-child { flex-wrap: wrap; }
+        #tab-mixed.piano-case .mixed-console-bar { height: auto; min-height: 64px; padding-block: 8px; }
+        #tab-mixed.piano-case .mixed-hint-text { display: none; }
+        #tab-mixed.piano-case .mixed-console-status { flex-wrap: wrap; }
+        #tab-mixed.piano-case #mixed-inspector-panel { overflow-y: auto; }
+        #tab-mixed.piano-case #mixed-inspector-panel > div:last-child { min-height: 320px; }
+        #tab-mixed.piano-case #mixed-scope-box { flex-shrink: 0; }
+        @media (max-height: 740px) {
+            #tab-mixed.piano-case #mixed-inspector-panel > div { padding-block: 8px; }
         }
         .mixed-inspector-block {
             border-radius: 18px;
@@ -2771,6 +2802,7 @@
                         <!-- View 3: FSM -->
                         <div id="view-fsm" class="define-view hidden flex-1 flex flex-col relative bg-[#020617] rounded-lg border border-slate-700 overflow-hidden">
                         <div id="practice-fsm">
+                            <button type="button" class="example-launch" id="pwm-piano-fsm" title="载入四拍 Moore 状态机"><i data-lucide="music-2"></i>案例 · PWM 电子琴</button>
                             <select id="fsm-type" aria-label="状态机类型"><option value="mealy">Mealy · 转移输出</option><option value="moore">Moore · 状态输出</option></select>
                             <label><input type="checkbox" id="fsm-register"> 输出寄存</label>
                             <span>clk ↑ · rst 高有效</span>
@@ -3012,7 +3044,11 @@
                             </div>
                             <button type="button" class="mixed-mini-btn text-[11px]" onclick="toggleMixedCaseDrawer(true)">关闭</button>
                         </div>
-                        <div class="mixed-case-stack p-3">
+                        <div class="mixed-case-stack custom-scrollbar p-3">
+                            <button type="button" class="mixed-case-btn" data-case-id="pwm-piano" onclick="loadMixedCase('pwm-piano')">
+                                <div class="text-sm font-semibold text-cyan-200">PWM 电子琴 · RC 滤波</div>
+                                <div class="text-xs text-slate-400 mt-1">切换脉冲源占空比，在示波器上对比滤波前后的电压。</div>
+                            </button>
                             <button type="button" class="mixed-case-btn" data-case-id="running-led" onclick="loadMixedCase('running-led')">
                                 <div class="text-sm font-semibold text-cyan-200">流水灯案例</div>
                                 <div class="text-xs text-slate-400 mt-1">12M 时钟 → 分频器 → 3 位计数器 → 3-8 译码 → 8 路 LED。</div>
@@ -3097,12 +3133,18 @@
                     <div class="mixed-panel-head h-14 border-b border-white/5 px-4 flex items-center">
                         <div class="mixed-inspector-title">
                             <i data-lucide="sliders-horizontal" class="w-4 h-4 text-cyan-400"></i>
-                            属性与结果
+                            <span id="mixed-inspector-heading">属性与结果</span>
                         </div>
                     </div>
 
                     <div class="p-4 border-b border-white/5">
-                        <div class="text-xs uppercase tracking-wider text-slate-500 mb-2">选中器件</div>
+                        <div id="mixed-selected-label" class="text-xs uppercase tracking-wider text-slate-500 mb-2">选中器件</div>
+                        <div id="piano-duty" role="group" aria-label="PWM 占空比" class="mb-2" hidden>
+                            <span>占空比</span>
+                            <button class="mixed-mini-btn" type="button" data-duty="0.25" onclick="setPianoDuty(Number(this.dataset.duty))">25%</button>
+                            <button class="mixed-mini-btn" type="button" data-duty="0.5" onclick="setPianoDuty(Number(this.dataset.duty))">50%</button>
+                            <button class="mixed-mini-btn" type="button" data-duty="0.75" onclick="setPianoDuty(Number(this.dataset.duty))">75%</button>
+                        </div>
                         <div id="mixed-selected-info" class="mixed-inspector-block p-3 text-sm text-slate-400">
                             尚未选择器件
                         </div>
@@ -3228,7 +3270,8 @@
     <script src="./app/practice-core.js?v=next-20261216"></script>
     <script src="./app/practice-log.js?v=next-20261216"></script>
     <script src="./app/practice-lesson.js?v=next-20261216"></script>
-    <script src="./app/practice.js?v=template-20261216"></script>
+    <script src="./app/pwm-piano.js?v=piano-20261216"></script>
+    <script src="./app/practice.js?v=piano-20261216"></script>
     <script src="./app/logic-preview.js?v=next-20261216"></script>
     <script src="./app/gate-examples.js?v=next-20261216"></script>
     <script>
@@ -5315,7 +5358,8 @@
         function updateDefineModeGuide() {
             const guideText = document.getElementById('define-mode-guide-text');
             if (!guideText) return;
-            const example = activeDefineModeName === '电路原理图' && GateExamples.identify(PracticeLesson.source());
+            const example = activeDefineModeName === '状态转换图' && PwmPiano.matches(PracticeLesson.source())
+                ? PwmPiano : activeDefineModeName === '电路原理图' && GateExamples.identify(PracticeLesson.source());
             guideText.previousElementSibling.textContent = example ? example.title : '当前模式建议';
             guideText.textContent = example?.note || defineModeGuideText[activeDefineModeName] || '根据当前模式完成设计定义';
         }
@@ -6437,6 +6481,7 @@
 
         function normalizeMixedFrameMode(modeOrCase) {
             const val = String(modeOrCase || '').trim();
+            if (val === 'pwm-piano') return val;
             if (val === 'running-led' || val === 'running-led-mixed') return 'running-led-mixed';
             if (val === 'traffic-light-fsm' || val === 'traffic-light-mixed') return 'traffic-light-mixed';
             if (val === 'signal-generator-dds' || val === 'signal-generator-dds-mixed') return 'signal-generator-dds-mixed';
@@ -6450,6 +6495,10 @@
                 return;
             }
             const mode = normalizeMixedFrameMode(modeOrCase);
+            if (mode === 'pwm-piano') {
+                frameViewportWithPadding('mixed', { left: 48, right: 48, top: 120, bottom: 48 });
+                return;
+            }
             if (mode === 'running-led-mixed') {
                 frameViewportWithPadding('mixed', { left: 48, right: 48, top: 52, bottom: 30 });
                 return;
@@ -6525,9 +6574,12 @@
 
         function scheduleMixedViewportFrame(modeOrCase) {
             const target = modeOrCase || (typeof mixedState !== 'undefined' ? mixedState.currentCase : '');
+            const activeCase = mixedState.currentCase;
             [0, 100, 260].forEach(delay => {
                 setTimeout(() => {
-                    requestAnimationFrame(() => ensureMixedViewportVisible(target));
+                    requestAnimationFrame(() => {
+                        if (activeCase === mixedState.currentCase) ensureMixedViewportVisible(target);
+                    });
                 }, delay);
             });
         }
@@ -9453,6 +9505,7 @@
         function toggleMixedInspectorDrawer(forceValue = null) {
             mixedState.inspectorCollapsed = typeof forceValue === 'boolean' ? forceValue : !mixedState.inspectorCollapsed;
             updateMixedInspectorUI();
+            if (mixedState.currentCase === 'pwm-piano') scheduleMixedViewportFrame('pwm-piano');
         }
 
         const mixedSpecs = {
@@ -9684,6 +9737,8 @@
 
         function highlightMixedCaseCard(caseId) {
             mixedState.currentCase = caseId;
+            document.getElementById('tab-mixed').classList.toggle('piano-case', caseId === 'pwm-piano');
+            document.getElementById('mixed-inspector-heading').textContent = caseId === 'pwm-piano' ? 'PWM 电子琴 · RC 滤波' : '属性与结果';
             document.querySelectorAll('#mixed-case-panel .mixed-case-btn').forEach(btn => {
                 btn.classList.toggle('active', btn.dataset.caseId === caseId);
             });
@@ -9700,6 +9755,23 @@
 
             // The drawers overlay the canvas. Frame a fresh example with all ports visible.
             toggleMixedLibrary(true);
+            if (caseId === 'pwm-piano') {
+                pauseMixedSimulation();
+                Object.assign(mixedState, { components: [], wires: [], idSeed: 0, wireSeed: 0, pendingFrame: null });
+                const pulse = PwmPiano.circuit(createMixedComponentDirect, connectMixedPins);
+                mixedState.selectedComp = pulse.id;
+                mixedState.sim.dt = 0.001;
+                mixedState.sim.duration = 1;
+                document.getElementById('mixed-dt').value = String(mixedState.sim.dt);
+                document.getElementById('mixed-duration').value = String(mixedState.sim.duration);
+                toggleMixedCaseDrawer(true);
+                toggleMixedInspectorDrawer(false);
+                resetMixedSimulation();
+                ensureMixedViewportVisible(caseId);
+                mixedLog('PWM 电子琴 · 独立脉冲源，CH1 为输入，CH2 为 RC 滤波输出。');
+                showToast('点击「开始」，再切换右侧占空比观察波形', 'success');
+                return;
+            }
             toggleMixedInspectorDrawer(true);
             if (caseId === 'running-led') {
                 pauseMixedSimulation();
@@ -9861,7 +9933,7 @@
                 route
             };
             mixedState.wires.push(wire);
-            materializeMixedWireGeometry(wire, false);
+            if (!wire.via?.length) materializeMixedWireGeometry(wire, false);
             return wire;
         }
 
@@ -11056,6 +11128,12 @@ endmodule`;
         }
 
         function getMixedCompInnerHTML(comp) {
+            if (comp.type === 'VPULSE' && mixedState.currentCase === 'pwm-piano') {
+                return `<div class="w-full h-full flex flex-col justify-center items-center">
+                    <div class="mixed-title text-cyan-300">PWM · ${Math.round(comp.params.duty * 100)}%</div>
+                    <div class="mixed-sub">${Number(comp.params.v1)}–${Number(comp.params.v2)} V</div>
+                </div>`;
+            }
             if (comp.type === 'FPGA') {
                 const pins = getMixedPins(comp);
                 return `
@@ -11657,13 +11735,35 @@ endmodule`;
             if (document.hidden) finishPointerInteractions({ source: 'visibilitychange', render: true });
         });
 
+        function pianoPulse() {
+            if (mixedState.currentCase === 'pwm-piano') return mixedState.components.find(c => c.type === 'VPULSE');
+        }
+
+        function setPianoDuty(duty) {
+            const pulse = pianoPulse();
+            if (!pulse) return;
+            pulse.params.duty = duty;
+            renderMixed();
+        }
+
         function refreshMixedInspector() {
             const box = document.getElementById('mixed-selected-info');
             if (!box) return;
 
+            const pulse = pianoPulse();
+            const controls = document.getElementById('piano-duty');
+            controls.hidden = !pulse;
+            document.getElementById('mixed-selected-label').hidden = !!pulse;
+            if (pulse) {
+                controls.querySelectorAll('button').forEach(button => {
+                    button.setAttribute('aria-pressed', String(Number(button.dataset.duty) === pulse.params.duty));
+                });
+            }
             const comp = mixedState.components.find(c => c.id === mixedState.selectedComp);
             const wire = mixedState.wires.find(w => w.id === mixedState.selectedWire);
-            if (!comp && wire) {
+            if (pulse && (comp === pulse || (!comp && !wire))) {
+                box.innerHTML = '<span style="color:#22d3ee">CH1 · PWM 输入</span>　→　<span style="color:#f59e0b">CH2 · RC 滤波输出</span>';
+            } else if (!comp && wire) {
                 box.innerHTML = `
                     <div class="font-semibold text-slate-200 mb-1">连线 #${wire.id}</div>
                     <div class="text-xs text-slate-500 mb-2">类型：${wire.domain}</div>
@@ -12104,6 +12204,7 @@ endmodule`;
             mixedState.sim.presetState = {};
             clearMixedPreview();
             mixedLog('混合画布已清空');
+            if (mixedState.currentCase === 'pwm-piano') highlightMixedCaseCard('free');
             injectFpgaToMixed(false);
             renderMixed();
         }
@@ -12228,6 +12329,7 @@ endmodule`;
             // 先更新 CAP
             mixedState.components.forEach(c => {
                 if (c.type !== 'CAP') return;
+                if (mixedState.currentCase === 'pwm-piano' && PwmPiano.charge(c, dt, mixedState.components, mixedState.wires)) return;
 
                 const srcA = getInputAnalogValue(c.id, 'A', null);
                 const srcB = getInputAnalogValue(c.id, 'B', 0);
@@ -12701,7 +12803,9 @@ function updateMixedReadouts() {
 
             if (tId === 'tab-mixed') {
                 initMixedTabIfNeeded();
-                injectFpgaToMixed(true);
+                if (mixedState.currentCase !== 'pwm-piano' || mixedState.components.some(c => c.type === 'FPGA')) {
+                    injectFpgaToMixed(true);
+                }
                 refreshMixedInspector();
                 renderMixed();
                 applyViewportTransform('mixed');

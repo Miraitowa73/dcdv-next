@@ -149,6 +149,7 @@ const PracticeWorkspace = (() => {
     switchTab('tab-define');
   }
   function init() {
+    $('pwm-piano-fsm').onclick=loadPiano;
     $('practice-class').onchange=syncClass;
     $('practice-sync').onclick=()=>{ if(!scope && user) login(user); else log.flush(); };
     $('practice-info').onclick=()=>dialog('练习记录与可见范围',
@@ -207,6 +208,18 @@ const PracticeWorkspace = (() => {
     };
     window.addEventListener('pagehide',()=>{sources();save();});
   }
+  function loadPiano() {
+    const original=defaultFsm && ['states','transitions'].every(k=>JSON.stringify(fsmData[k])===JSON.stringify(defaultFsm[k]));
+    if(fsmData.states.length && !original && !PwmPiano.matches(PracticeLesson.source()) &&
+       !window.confirm('载入 PWM 电子琴会替换当前状态图。继续吗？')) return;
+    const surface=$('fsm-surface');
+    $('fsm-type').value='moore';
+    $('fsm-register').checked=false;
+    Object.assign(fsmData,PwmPiano.diagram(surface.clientWidth,surface.clientHeight));
+    $('fsm-preview').replaceChildren();
+    renderFsm();
+    updateFsmEditPanel();
+  }
   function mooreControls() {
     const state=fsmData.states.find(s=>s.id===fsmData.selectedState);
     const preset=!!fsmData.presetKey;
@@ -246,8 +259,9 @@ const PracticeWorkspace = (() => {
     invalidateCompiledDesign('请编写代码后进行检查。');setCompileConsoleEntries([]);
     $('practice-detail').close();waveData.signals=[];waveData.steps=16;
     const example=GateExamples.identify(def);
-    if(def.type==='电路原理图') updateDefineModeGuide();
-    const title=def.expression||def.description||example?.title||def.type+' · '+(def.states?def.states.length+' 个状态':def.components?.length+' 个器件');
+    const piano=def.type==='状态转换图' && PwmPiano.matches(def);
+    if(def.type==='电路原理图'||def.type==='状态转换图') updateDefineModeGuide();
+    const title=piano?PwmPiano.title:def.expression||def.description||example?.title||def.type+' · '+(def.states?def.states.length+' 个状态':def.components?.length+' 个器件');
     log.start(title,definition);
     // A compact key plus full equality check protects against hash collisions.
     const hash=Array.from(version).reduce((v,c)=>Math.imul(v^c.codePointAt(0),16777619),2166136261)>>>0;
@@ -257,6 +271,12 @@ const PracticeWorkspace = (() => {
     acceptedCurrentHdlCode=null;
     try {lesson=PracticeLesson.build(def);}
     catch(error){lesson={inputs:[],outputs:[],rows:[],note:error.message};}
+    if(piano && lesson.samples) {
+      lesson.note='Moore 输出取自现态。rst 高电平异步复位到 00。每个 clk 上升沿，en=1 时前进一步，en=0 时保持。';
+      lesson.waveInputs=PwmPiano.stimulus;
+      waveData.stepNs=10;
+      $('wave-step-ns').value='10';
+    }
     const button=findHdlModeButton(draft.style||'数据流');
     if(button) setSegmentedActive('#hdl-mode-group',button,'hdl-btn');
     starter=makeStarter();
@@ -495,13 +515,18 @@ const PracticeWorkspace = (() => {
     globalThis.VerilogHighlight?.refresh(tb);
     setWaveRefreshStatus('等待当前代码仿真');
   }
+  function fillWaveInputs(model) {
+    const frames=model.waveInputs?model.waveInputs(waveData.steps):model.samples();
+    for(const s of waveData.signals.filter(s=>s.kind==='in')) {
+      s.values=Array.from({length:waveData.steps},(_,i)=>frames[i%frames.length][s.name]);
+    }
+  }
   function stimulus() {
     if(!compiledDesign.compileOk||!lesson?.samples||PracticeCore.checkPorts(lesson,compiledDesign.ports)) {
       showToast('请先编译接口与题目匹配的代码。','info');return;
     }
     try {
-      const frames=lesson.samples();
-      for(const s of waveData.signals.filter(s=>s.kind==='in')) s.values=Array.from({length:waveData.steps},(_,i)=>frames[i%frames.length][s.name]);
+      fillWaveInputs(lesson);
       waveChanged();
     } catch(e) {showToast(e.message,'error');}
   }
@@ -528,8 +553,7 @@ const PracticeWorkspace = (() => {
     if(!draft.stimulus) {
       if(model.samples&&!PracticeCore.checkPorts(model,compiledDesign.ports)) {
         try {
-          const frames=model.samples();
-          waveData.signals.filter(s=>s.kind==='in').forEach(s=>s.values=Array.from({length:waveData.steps},(_,i)=>frames[i%frames.length][s.name]));
+          fillWaveInputs(model);
         } catch { /* manual stimulus is still available */ }
       }
     } else {
