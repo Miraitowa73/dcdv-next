@@ -2367,7 +2367,7 @@
             box-shadow: 0 0 0 4px rgba(34, 211, 238, .09);
         }
         .auth-password-control { position: relative; }
-        .auth-password-control input { padding-right: 6.2rem; }
+        .auth-password-control input { padding-right: 3.25rem; }
         .auth-password-control input::-ms-reveal,
         .auth-password-control input::-ms-clear { display: none; }
         .auth-password-toggle {
@@ -2378,21 +2378,19 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: .35rem;
-            min-height: 40px;
-            min-width: 80px;
-            padding: .45rem .6rem;
-            border: 1px solid rgba(103, 232, 249, .45);
+            width: 40px;
+            height: 40px;
+            padding: 0;
+            border: 0;
             border-radius: 10px;
-            background: #123747;
-            color: #a5f3fc;
-            font-size: .8rem;
-            font-weight: 700;
+            background: transparent;
+            color: #94a3b8;
             cursor: pointer;
         }
         .auth-password-toggle svg { width: 21px; height: 21px; flex: none; }
         .auth-password-toggle[aria-pressed="false"] .auth-password-slash { display: none; }
-        .auth-password-toggle:hover { color: #ecfeff; background: #185066; border-color: #67e8f9; }
+        .auth-password-toggle:hover,
+        .auth-password-toggle[aria-pressed="true"] { color: #67e8f9; }
         .auth-password-toggle:focus-visible { outline: 2px solid #67e8f9; outline-offset: 2px; }
         .auth-password-toggle:disabled { opacity: .55; cursor: wait; }
         .auth-submit {
@@ -2496,8 +2494,6 @@
         .account-badge { display: inline-flex; flex-shrink: 0; align-items: center; color: #7dd3fc; background: rgba(14,165,233,.09); border: 1px solid rgba(56,189,248,.24); padding: .3rem .65rem; border-radius: .5rem; font-size: .75rem; font-weight: 600; }
         .auth-form-wrap > .account-badge { margin-bottom: 1rem; }
         .account-note { color: #94a3b8; font-size: .8rem; line-height: 1.75; margin: .75rem 0; }
-        .account-back { display: inline-block; color: #67e8f9; font-size: .8rem; margin-bottom: 1.5rem; }
-        .account-back:hover { text-decoration: underline; }
     </style>
     <link rel="stylesheet" href="./app/practice.css?v=next-20261216">
     <link rel="stylesheet" href="./app/verilog-highlight.css?v=next-20261216">
@@ -2524,9 +2520,8 @@
             <section class="auth-form-side">
                 <div class="auth-form-wrap">
                     <p class="account-badge">DCDV NEXT</p>
-                    <h2 id="auth-title" class="auth-form-heading">跨设备学习空间</h2>
-                    <p class="account-note">已有云端账号可直接登录，班级和学习记录会自动同步。</p>
-                    <a class="account-back" href="./local.html">使用本机账号登录旧版 ↗</a>
+                    <h2 id="auth-title" class="auth-form-heading">账号登录</h2>
+                    <p id="auth-note" class="account-note">登录后自动同步班级和学习记录。</p>
                     <div class="auth-tabs" role="tablist" aria-label="登录或注册">
                         <button id="auth-login-tab" type="button" class="auth-tab active" role="tab" aria-selected="true" onclick="setAuthMode('login')">登录</button>
                         <button id="auth-register-tab" type="button" class="auth-tab" role="tab" aria-selected="false" onclick="setAuthMode('register')">注册</button>
@@ -2542,7 +2537,6 @@
                                 <input id="auth-password" name="password" type="password" minlength="8" maxlength="72" autocomplete="current-password" placeholder="8–72 个字符" required>
                                 <button type="button" class="auth-password-toggle" aria-controls="auth-password" aria-label="显示密码" aria-pressed="false" onclick="toggleAuthPassword('auth-password')">
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="auth-password-slash" d="m3 3 18 18"/></svg>
-                                    <span>显示</span>
                                 </button>
                             </div>
                         </div>
@@ -2552,7 +2546,6 @@
                                 <input id="auth-password-confirm" name="passwordConfirm" type="password" minlength="8" maxlength="72" autocomplete="new-password" placeholder="再次输入密码">
                                 <button type="button" class="auth-password-toggle" aria-controls="auth-password-confirm" aria-label="显示确认密码" aria-pressed="false" onclick="toggleAuthPassword('auth-password-confirm')">
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="auth-password-slash" d="m3 3 18 18"/></svg>
-                                    <span>显示</span>
                                 </button>
                             </div>
                         </div>
@@ -5724,6 +5717,9 @@
             currentAuthMode = mode === 'register' ? 'register' : (mode === 'migrate' && window.DcdvAuth?.isCloud ? 'migrate' : 'login');
             const isRegister = currentAuthMode === 'register';
             const isMigrate = currentAuthMode === 'migrate';
+            document.getElementById('auth-title').textContent = isMigrate ? '迁移本机账号' : (isRegister ? '注册账号' : '账号登录');
+            document.getElementById('auth-note').textContent = isMigrate ? '迁移后默认保留本机账号和进度。'
+                : (isRegister ? '请使用学号注册学生账号。' : '登录后自动同步班级和学习记录。');
             const loginTab = document.getElementById('auth-login-tab');
             const registerTab = document.getElementById('auth-register-tab');
             const confirmField = document.getElementById('auth-confirm-field');
@@ -5739,12 +5735,15 @@
             document.getElementById('auth-cloud-note')?.classList.toggle('hidden', !window.DcdvAuth?.isCloud);
             document.getElementById('auth-username-label').textContent = isMigrate ? '原本机用户名' : (isRegister ? '学号（学生账号）' : '学号 / 账号');
             document.getElementById('auth-username').placeholder = isRegister ? '6–24 位数字或字母，保留开头的 0' : '输入学号或已有账号';
-            if (passwordInput) { passwordInput.minLength = isRegister ? 8 : 6; passwordInput.placeholder = isRegister ? '8–72 个字符' : '输入密码或老师提供的临时密码'; }
+            if (passwordInput) {
+                passwordInput.minLength = isRegister ? 8 : 6;
+                passwordInput.placeholder = isRegister ? '8–72 个字符' : (isMigrate ? '输入本机账号密码' : '输入密码或临时密码');
+                passwordInput.autocomplete = isRegister ? 'new-password' : 'current-password';
+            }
             if (confirmInput) {
                 confirmInput.required = isRegister;
                 if (!isRegister) confirmInput.value = '';
             }
-            if (passwordInput) passwordInput.autocomplete = isRegister ? 'new-password' : 'current-password';
             if (submit) submit.textContent = isMigrate ? '验证并迁移到云端' : (isRegister ? '创建用户并进入' : '登录并继续');
             setAuthMessage('');
             if (isRegister) setAuthMessage('学生可自行注册；老师账号由管理员开通。若老师已导入你的学号，请直接登录，初始密码为学号后六位。');
@@ -5758,7 +5757,6 @@
             input.type = visible ? 'text' : 'password';
             button.setAttribute('aria-pressed', String(visible));
             button.setAttribute('aria-label', `${visible ? '隐藏' : '显示'}${inputId === 'auth-password-confirm' ? '确认密码' : '密码'}`);
-            button.querySelector('span').textContent = visible ? '隐藏' : '显示';
         }
 
         function toggleAuthPassword(inputId) {

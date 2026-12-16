@@ -13,7 +13,8 @@ test('main student and teacher entries load their own public assets and the same
   assert.match(read('index.html'), /location.replace\('\.\/DCDV.html' \+ window.location.search \+ window.location.hash\)/);
   assert.equal(resolvePublicStaticPath(root, '/'), path.join(root, 'DCDV.html'));
   assert.match(student, /location.assign\('\.\/management.html'\)/);
-  assert.match(student, /href="\.\/local.html"/);
+  assert.doesNotMatch(student, /href="\.\/local\.html"|登录旧版|跨设备学习空间/);
+  assert.equal(resolvePublicStaticPath(root, '/local.html'), path.join(root, 'local.html'));
   assert.doesNotMatch(student.match(/<input\b[^>]*id="auth-remove-local"[^>]*>/)[0], /\bchecked\b/);
   assert.doesNotMatch(read('local.html'), /auth-cloud\.js|DCDV_ACCOUNT_API_BASE/);
   for (const html of [student, read('management.html')]) {
@@ -39,6 +40,39 @@ test('main student and teacher entries load their own public assets and the same
   ctx.window.DcdvCloudAuth = { createClient: options => ({ baseUrl: options.baseUrl }) };
   vm.runInNewContext(auth, ctx);
   assert.equal(ctx.window.DcdvAuth.baseUrl, origin);
+});
+
+test('login, registration and migration use icon-only password controls and mask on mode changes', () => {
+  const buttons = [...student.matchAll(/<button[^>]*class="auth-password-toggle"[^>]*>([\s\S]*?)<\/button>/g)];
+  assert.equal(buttons.length, 2);
+  for (const [, content] of buttons) assert.match(content, /^\s*<svg\b[^>]*aria-hidden="true"[^>]*>.*<\/svg>\s*$/);
+  const fields = new Map();
+  function field(id) {
+    if (!fields.has(id)) fields.set(id, { classList: { toggle() {} }, setAttribute(key, value) { this[key] = value; } });
+    return fields.get(id);
+  }
+  const context = vm.createContext({
+    window: { DcdvAuth: { isCloud: true } },
+    document: { getElementById: field, querySelector: selector => field(selector.match(/aria-controls="([^"]+)"/)[1] + '-toggle') },
+    setAuthMessage() {}
+  });
+  const begin = student.indexOf('function setAuthMode(');
+  const end = student.indexOf('function setAuthBusy(', begin);
+  vm.runInContext('let currentAuthMode;\n' + student.slice(begin, end), context);
+  for (const [mode, title] of [['login', '账号登录'], ['register', '注册账号'], ['migrate', '迁移本机账号'], ['login', '账号登录']]) {
+    context.setAuthMode(mode);
+    assert.equal(field('auth-title').textContent, title);
+    for (const id of ['auth-password', 'auth-password-confirm']) {
+      const button = field(id + '-toggle');
+      assert.equal(field(id).type, 'password');
+      assert.equal(button['aria-pressed'], 'false');
+      assert.match(button['aria-label'], /^显示/);
+      context.toggleAuthPassword(id);
+      assert.equal(field(id).type, 'text');
+      assert.equal(button['aria-pressed'], 'true');
+      assert.match(button['aria-label'], /^隐藏/);
+    }
+  }
 });
 
 test('Verilog colors distinguish operators, types, directives, comments and literals without changing the source', () => {
