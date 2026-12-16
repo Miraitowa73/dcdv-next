@@ -115,12 +115,56 @@
     $('#content').innerHTML = `<div class="heading-row"><div><p class="eyebrow">数字电路 · 学习进度</p><h1>${esc(selected.name)} ${selected.archived ? '<span class="pill warn">已归档</span>' : ''}</h1><p class="subtext">共用 39 关学习进度，用于教学跟踪。最近同步时间不代表在线状态。</p></div><div class="actions"><button data-action="rename-class">改名</button><button data-action="archive-class">${selected.archived ? '恢复班级' : '归档'}</button><button data-action="refresh">刷新进度</button>${selected.archived ? '' : '<button class="primary" data-action="import">导入学生</button>'}</div></div><div class="stats"><div class="stat"><strong>${roster.length}</strong><span>班级学生</span></div><div class="stat"><strong>${started}</strong><span>已通过至少一关</span></div><div class="stat"><strong>${average}%</strong><span>平均完成率</span></div></div><p class="help">${metricsHelp}</p><div class="toolbar"><input id="search" type="search" placeholder="搜索学号或姓名" aria-label="搜索学号或姓名"><select id="sort" aria-label="排序"><option value="number">按学号排序</option><option value="desc">完成率从高到低</option><option value="asc">完成率从低到高</option></select><span class="count" id="count"></span></div><div class="table-wrap"><table><thead><tr><th>学号</th><th>姓名</th><th>完成关数</th><th>完成率</th><th>通关总耗时</th><th>错误次数</th><th>最近同步时间</th><th>操作</th></tr></thead><tbody id="students"></tbody></table></div><div id="pager" class="pager"></div>`;
     renderStudents();
   }
+  function studentNameCell(item) {
+    const name = '<span>' + esc(item.name) + '</span>';
+    if (selected.archived || user.role !== 'teacher') return name;
+    return `<div class="student-name">${name}<button type="button" class="link" data-action="rename-student"
+      data-id="${esc(item.userId)}" aria-label="修改学生姓名，${esc(item.name)}，学号 ${esc(item.studentNumber)}">改名</button></div>`;
+  }
+  function editStudentName(id) {
+    const member = roster.find(item => item.userId === id);
+    if (user.role !== 'teacher' || !selected || selected.archived || !member) throw new Error('名单已变化，请刷新进度后重试。');
+    modal('修改学生姓名', `<form id="student-name-form" data-class="${esc(selected.id)}" data-id="${esc(member.userId)}">
+      <p class="subtext">${esc(selected.name)} · 学号 <span class="mono">${esc(member.studentNumber)}</span></p>
+      <label>学生姓名<input name="studentName" value="${esc(member.name)}" required maxlength="40" autocomplete="off" autofocus></label>
+      <p class="help">仅修改本班名单、闯关明细和练习记录中显示的姓名。学号、密码、学习进度和其他班级的姓名保持不变。</p>
+      <div class="actions"><button type="button" data-action="close">取消</button><button class="primary" type="submit">保存姓名</button></div>
+    </form>`);
+    $('#student-name-form input').select();
+  }
+  async function saveStudentName(form, value) {
+    const member = roster.find(item => item.userId === form.dataset.id);
+    if (user.role !== 'teacher' || form.dataset.class !== selected?.id || !member) throw new Error('名单已变化，请刷新进度后重试。');
+    const submit = form.querySelector('[type="submit"]');
+    const input = form.elements.studentName;
+    submit.textContent = '正在保存…';
+    input.readOnly = true;
+    dialog.querySelectorAll('button').forEach(button => { button.disabled = true; });
+    try {
+      const name = await DcdvRoster.renameStudent(api, selected, member, value);
+      dialog.close();
+      if (member.name === name) return;
+      member.name = name;
+      const search = $('#search');
+      if (!matchesStudent(member, search.value)) search.value = member.studentNumber;
+      renderStudents();
+      notice(`已将本班学号 ${member.studentNumber} 的姓名更新为${name}。`);
+      document.querySelector(`[data-action="rename-student"][data-id="${CSS.escape(member.userId)}"]`)?.focus();
+    } finally {
+      submit.textContent = '保存姓名';
+      input.readOnly = false;
+      dialog.querySelectorAll('button').forEach(button => { button.disabled = false; });
+    }
+  }
+  function matchesStudent(item, query) {
+    return `${item.studentNumber} ${item.name}`.toLowerCase().includes(query.trim().toLowerCase());
+  }
   function renderStudents() {
-    const query = ($('#search')?.value || '').trim().toLowerCase(); const sort = $('#sort')?.value || 'number';
-    const filtered = roster.filter(item => `${item.studentNumber} ${item.name}`.toLowerCase().includes(query)).sort((a, b) => (sort === 'desc' ? b.rate - a.rate : sort === 'asc' ? a.rate - b.rate : 0) || a.studentNumber.localeCompare(b.studentNumber));
+    const query = $('#search')?.value || ''; const sort = $('#sort')?.value || 'number';
+    const filtered = roster.filter(item => matchesStudent(item, query)).sort((a, b) => (sort === 'desc' ? b.rate - a.rate : sort === 'asc' ? a.rate - b.rate : 0) || a.studentNumber.localeCompare(b.studentNumber));
     const pages = Math.max(1, Math.ceil(filtered.length / 50)); currentPage = Math.min(currentPage, pages);
     $('#count').textContent = `共 ${filtered.length} 人 · 每页 50 人`;
-    $('#students').innerHTML = filtered.slice((currentPage - 1) * 50, currentPage * 50).map(item => `<tr><td class="mono">${esc(item.studentNumber)}</td><td>${esc(item.name)}</td><td>${item.completed} / ${item.total}</td><td><div class="progress"><div class="track"><span style="width:${Number(item.rate) || 0}%"></span></div>${item.rate}%</div></td><td>${totalTime(item)}</td><td>${errorsText(item.errorCount, item.errorsPartial)}</td><td class="muted">${item.updatedAt ? esc(new Date(item.updatedAt).toLocaleString('zh-CN', { hour12: false })) : '尚未同步'}</td><td><div class="actions"><button class="link" data-action="detail" data-id="${esc(item.userId)}">闯关明细</button><button data-action="practice" data-id="${esc(item.userId)}">练习记录</button><button data-action="remove" data-id="${esc(item.userId)}">移出班级</button></div></td></tr>`).join('') || '<tr><td colspan="8" class="empty">没有符合条件的学生。可导入名单，或调整搜索条件。</td></tr>';
+    $('#students').innerHTML = filtered.slice((currentPage - 1) * 50, currentPage * 50).map(item => `<tr><td class="mono">${esc(item.studentNumber)}</td><td>${studentNameCell(item)}</td><td>${item.completed} / ${item.total}</td><td><div class="progress"><div class="track"><span style="width:${Number(item.rate) || 0}%"></span></div>${item.rate}%</div></td><td>${totalTime(item)}</td><td>${errorsText(item.errorCount, item.errorsPartial)}</td><td class="muted">${item.updatedAt ? esc(new Date(item.updatedAt).toLocaleString('zh-CN', { hour12: false })) : '尚未同步'}</td><td><div class="actions"><button class="link" data-action="detail" data-id="${esc(item.userId)}">闯关明细</button><button data-action="practice" data-id="${esc(item.userId)}">练习记录</button><button data-action="remove" data-id="${esc(item.userId)}">移出班级</button></div></td></tr>`).join('') || '<tr><td colspan="8" class="empty">没有符合条件的学生。可导入名单，或调整搜索条件。</td></tr>';
     $('#pager').innerHTML = `<button data-action="previous" ${currentPage === 1 ? 'disabled' : ''}>上一页</button><span>${currentPage} / ${pages}</span><button data-action="next" ${currentPage === pages ? 'disabled' : ''}>下一页</button>`;
   }
   async function renderStudentClasses() {
@@ -189,6 +233,7 @@
         if (!target) throw new Error('账号信息已改变，请刷新重试。');
         modal('修改显示姓名', `<form id="name-form" data-mode="${action}" data-username="${esc(target.username)}"><label>登录账号<input value="${esc(target.username)}" readonly aria-readonly="true" autocomplete="off"></label><label>显示姓名<input name="displayName" value="${esc(target.displayName || '')}" autocomplete="name" maxlength="40" placeholder="请输入中文姓名，例如：李明" required></label><p class="help">学生和管理员会看到此姓名。这里不填写密码；保存后登录账号、密码、班级和进度保持不变。</p><button type="submit" class="primary">保存姓名</button></form>`);
       }
+      else if (action === 'rename-student') editStudentName(button.dataset.id);
       else if (action.startsWith('practice')) await practiceHistory(action,button,selected.id);
     else if (action === 'select-class') await selectClass(button.dataset.id);
       else if (action === 'refresh') await selectClass(selected.id);
@@ -228,7 +273,7 @@
     });
   });
   document.addEventListener('submit', event => {
-    const form = event.target; if (!['password-form', 'class-form', 'teacher-form', 'name-form'].includes(form.id)) return;
+    const form = event.target; if (!['password-form', 'class-form', 'teacher-form', 'name-form', 'student-name-form'].includes(form.id)) return;
     event.preventDefault();
     run(async () => {
       notice(''); const fields = Object.fromEntries(new FormData(form));
@@ -237,6 +282,8 @@
         user = await auth.changePassword(fields.currentPassword, fields.newPassword); form.reset(); dialog.close(); $('#dialog-content').replaceChildren();
         notice('密码已更新，其他设备需要重新登录。');
         if (user.role === 'student') location.assign('./?learn=1'); else await loadHome();
+      } else if (form.id === 'student-name-form') {
+        await saveStudentName(form, fields.studentName);
       } else if (form.id === 'name-form') {
         const own = form.dataset.mode === 'profile';
         const response = await api(own ? 'profile' : 'admin/teachers/profile', { displayName: fields.displayName, ...(own ? {} : { username: form.dataset.username }) });

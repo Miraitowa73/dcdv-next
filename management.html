@@ -4,14 +4,14 @@
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
   <title>DCDV · 班级与账号</title>
-  <link rel="stylesheet" href="./app/management.css?v=next-20261216">
+  <link rel="stylesheet" href="./app/management.css?v=names-20261216">
   <script src="./app/auth-local.js?v=next-20261216"></script><script src="./app/account-config.js?v=next-20261216"></script><script src="./auth-cloud.js?v=next-20261216"></script>
-  <script src="./app/vendor/xlsx.full.min.js?v=next-20261216" defer></script><script src="./app/roster.js?v=next-20261216" defer></script><script src="./app/practice-history.js?v=next-20261216" defer></script><script src="./app/management.js?v=next-20261216" defer></script>
+  <script src="./app/vendor/xlsx.full.min.js?v=next-20261216" defer></script><script src="./app/roster.js?v=names-20261216" defer></script><script src="./app/practice-history.js?v=next-20261216" defer></script><script src="./app/management.js?v=names-20261216" defer></script>
     <link rel="stylesheet" href="./app/verilog-highlight.css?v=next-20261216">
     <script defer src="./app/verilog-highlight.js?v=next-20261216"></script>
 </head>
 <body>
-  <header class="topbar"><a class="brand" href="./?learn=1"><span class="brand-mark">D</span> DCDV <span class="brand-sub">教学空间</span></a><div class="top-actions"><span id="identity"></span><a href="./?learn=1">进入学习</a><button data-action="profile" id="profile-action" hidden>修改姓名</button><button data-action="password" id="password-action" hidden>修改密码</button><button data-action="logout" id="logout-action" hidden>退出</button></div></header>
+  <header class="topbar"><a class="brand" href="./?learn=1"><span class="brand-mark">D</span> DCDV <span class="brand-sub">教学空间</span></a><div class="top-actions"><span id="identity"></span><a href="./?learn=1">进入学习</a><button data-action="profile" id="profile-action" hidden>修改我的姓名</button><button data-action="password" id="password-action" hidden>修改密码</button><button data-action="logout" id="logout-action" hidden>退出</button></div></header>
   <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
   <div class="layout"><aside id="sidebar"><p class="eyebrow">账号与班级</p><h2 id="nav-title">正在连接云端…</h2><nav id="class-nav" aria-label="班级列表"></nav><button data-action="create-class" id="create-class" class="primary full" hidden>＋ 创建班级</button><p class="side-note">学习进度跨设备同步。<br>闯关统计共用，设计练习按班级保存。</p></aside><main id="content" aria-live="polite"><div class="empty">正在读取账号…</div></main></div>
   <dialog id="dialog"><div id="dialog-content"></div></dialog>

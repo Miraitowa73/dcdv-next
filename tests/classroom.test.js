@@ -9,6 +9,7 @@ const { newUser } = require('../cloud-account/identity');
 const { memoryStore } = require('./helpers/account-store');
 const { catalog } = require('../cloud-account/progress-summary');
 const { readCatalog } = require('../scripts/challenge-catalog');
+const { renameStudent } = require('../app/roster');
 async function fixture() {
   const store = memoryStore(); const service = createAccountService({ store });
   const call = async (path, data, token, method = data === undefined ? 'GET' : 'POST') => {
@@ -216,6 +217,63 @@ test('teachers cannot access another class, remove is immediate, and stale impor
   assert.equal(retry.results[0].status, 'error');
   assert.ok(await store.get('users', '20260002'));
 });
+test('teacher corrects only the current class name, retaining login, activity and other memberships', async () => {
+  const { store, actor, call, teacher, group, importRows } = await fixture();
+  const other = await actor('teacher02', 'teacher');
+  const student = await actor('00123456');
+  const second = (await call('classes', { id: randomUUID(), name: '数电二班' }, other.token)).class;
+  const member = { name: '李名', studentNumber: '00123456', userId: student.user.id };
+  await importRows([member]);
+  await importRows([member], other.token, second.id);
+  const api = token => async (path, data) => {
+    const result = await call(path, data, token);
+    if (result.status !== 200) throw Error(result.error.code);
+    return result;
+  };
+  const state = { completed: { 'stairs:truth': true }, results: {}, hints: {}, practice: {}, schematicDrafts: {} };
+  assert.equal((await call('progress', { state, revision: null }, student.token, 'PUT')).status, 200);
+  await api(student.token)('practice/sessions', { classId: group.id, title: '与门', definition: { type: '逻辑表达式', expression: 'A & B' } });
+  const base = 'classes/' + group.id + '/students/' + member.userId;
+  const snapshot = async () => ({
+    account: await store.get('users', member.studentNumber), progress: await store.get('progress', member.userId),
+    practice: await store.scan('practice', ''), other: await store.get('class_members', 'c:' + second.id + ':' + member.userId)
+  });
+  const before = await snapshot();
+  const teach = api(teacher.token);
+  await assert.rejects(renameStudent(api(other.token), group, member, '李明'), /CLASS_NOT_FOUND/);
+  await assert.rejects(renameStudent(api(student.token), group, member, '李明'), /FORBIDDEN/);
+  assert.equal(await renameStudent(teach, group, member, ' 李明 '), '李明');
+  assert.equal((await teach('classes/' + group.id + '/students')).students[0].name, '李明');
+  assert.equal((await teach(base + '/progress')).name, '李明');
+  assert.equal((await teach(base + '/practice')).name, '李明');
+  assert.deepEqual(await snapshot(), before);
+  assert.equal(await renameStudent(teach, group, member, '李明'), '李明');
+  await assert.rejects(renameStudent(teach, group, member, '李铭'), /已更新/);
+  await teach(base + '/remove', {});
+  await assert.rejects(renameStudent(teach, group, member, '李铭'), /核对/);
+  assert.equal((await teach('classes/' + group.id + '/students')).students.length, 0);
+  await call('classes/' + group.id, { archived: true }, teacher.token, 'PUT');
+  await assert.rejects(renameStudent(teach, group, member, '李铭'), /CLASS_ARCHIVED/);
+});
+
+test('student name correction cannot confirm unrelated, invalid or missing roster rows', async () => {
+  const group = { id: randomUUID() };
+  const member = { name: '王丽', studentNumber: '00123456', userId: randomUUID() };
+  const noRequest = async () => assert.fail('no API call expected');
+  for (const invalid of ['  ', 'a'.repeat(41), 'a\nb']) {
+    await assert.rejects(renameStudent(noRequest, group, member, invalid), /1–40/);
+  }
+  assert.equal(await renameStudent(noRequest, group, member, ' 王丽 '), '王丽');
+  await assert.rejects(renameStudent(noRequest, { ...group, archived: true }, member, '王莉'), /恢复班级/);
+  for (const mismatch of [{ status: 'new' }, { status: 'existing' }, { studentNumber: '999999' }, { index: 2 }, { name: '其他' }]) {
+    const api = async path => {
+      assert.match(path, /import\/preview$/);
+      return { previewId: randomUUID(), rows: [{ ...member, status: 'member', name: '王莉', priorName: member.name, nameConflict: true, index: 0, ...mismatch }] };
+    };
+    await assert.rejects(renameStudent(api, group, member, '王莉'), /核对/);
+  }
+});
+
 test('duplicate rows, teacher accounts, name conflicts and forged preview identities are rejected', async () => {
   const { call, preview, importRows, teacher, group, actor } = await fixture();
   await importRows([{ studentNumber: '20260003', name: '原姓名' }]);

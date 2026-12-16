@@ -7,6 +7,7 @@ const PracticeWorkspace = (() => {
   const work=['tab-define','tab-verilog','tab-wave'];
   let user, scope='', classes=[], key='', draft, lesson, definition, defaultFsm, paused=true;
   let waveVersion=0, comparison=null, liveWave=false, rerun, mainDiagram, sourceTimer, starter='';
+  let pendingDraft=false;
   const stored=(key,fallback)=>{
     try { return JSON.parse(localStorage.getItem(key))??fallback; } catch { return fallback; }
   };
@@ -29,8 +30,8 @@ const PracticeWorkspace = (() => {
   }
   function save() {
     if(!scope||!key||!draft||paused) return;
-    // Persist typed code only. An untouched starter is rebuilt from the ports.
-    draft.code=draft.edited?getVerilogEditorCode():'';
+    // Table edits, style changes and logout must not overwrite an unopened draft.
+    if(!pendingDraft) draft.code=draft.edited?getVerilogEditorCode():'';
     put(key,draft);
   }
   function restore(classId) {
@@ -160,7 +161,13 @@ const PracticeWorkspace = (() => {
       log.record('table','begin','重新练习表格');
       draft.values={}; draft.levels={}; draft.feedback=null;save();renderTable();
     };
-    $('show-code').onclick=reference;
+    $('show-code').onclick=()=>{
+      if(!lesson||paused) return;
+      if(definition.type==='文字描述'&&!getCachedAiHdlCode(getSelectedHdlModeName())) {
+        return generateVerilogFromAI();
+      }
+      reference();
+    };
     $('starter-next').onclick=()=>focusBlank();
     $('starter-reset').onclick=()=>replaceCode(false);
     $('starter-undo').onclick=()=>replaceCode(true);
@@ -253,14 +260,18 @@ const PracticeWorkspace = (() => {
     const button=findHdlModeButton(draft.style||'数据流');
     if(button) setSegmentedActive('#hdl-mode-group',button,'hdl-btn');
     starter=makeStarter();
-    draft.edited=draft.edited??!!draft.code?.trim();
-    $('verilog-editor').value=draft.edited?draft.code:starter;
+    // Always start a new visit with blanks. Switching tabs within the same
+    // exercise does not re-enter this branch, so in-progress work stays put.
+    pendingDraft=typeof draft.code==='string'&&!!draft.code.trim()&&draft.code!==starter;
+    draft.edited=false;
+    $('verilog-editor').value=starter;
     globalThis.VerilogHighlight?.refresh($('verilog-editor'));
     starterControls();
-    if(!draft.edited) setCompiledSummary('点击 TODO 直接填写，完成后检查代码。','text-cyan-300');
+    setCompiledSummary('先补全模板中的 TODO，再检查代码。','text-cyan-300');
     const ports=lesson.outputs.map(p=>p.name+(p.width>1?' ['+(p.width-1)+':0]':''));
     $('practice-ports').textContent=ports.length?
       (def.expression?'题目　'+def.expression+'　　':'')+'输入  '+(lesson.inputs.join('、')||'无')+'     /     输出  '+ports.join('、')+(lesson.seq?'　'+lesson.note:''):'题目提示　'+lesson.note;
+    $('show-code').textContent=def.type==='文字描述'?'查看 AI 参考代码':'查看参考代码';
     $('show-code').disabled=!lesson.code&&def.type!=='文字描述';
     $('hdl-mode-group').classList.toggle('hidden',!!lesson.style);
     renderTable();
@@ -273,7 +284,9 @@ const PracticeWorkspace = (() => {
     $('starter-next').hidden=!count;
     $('starter-next').textContent='定位待填 · '+count;
     $('starter-reset').disabled=!draft.edited;
-    $('starter-undo').hidden=!draft.backup;
+    $('starter-undo').hidden=!pendingDraft&&!draft.backup;
+    $('starter-undo').textContent=pendingDraft?'继续上次草稿':'找回草稿';
+    $('starter-label').textContent=draft.edited?'我的代码':'代码模板';
   }
   function focusBlank(first=false) {
     const editor=$('verilog-editor'),marker=PracticeCore.blank;
@@ -297,6 +310,12 @@ const PracticeWorkspace = (() => {
   }
   function replaceCode(undo) {
     if(paused||!draft) return;
+    if(undo&&pendingDraft) {
+      pendingDraft=false;
+      loadStarterOrDraft(draft.code);
+      focusBlank(true);
+      return;
+    }
     const before=getVerilogEditorCode();
     const apply=()=>{
       const target=undo?draft.backup:starter;
@@ -337,6 +356,10 @@ const PracticeWorkspace = (() => {
     if(!draft||paused) return;
     const code=getVerilogEditorCode();
     draft.edited=code!==starter;
+    if(pendingDraft&&draft.edited) {
+      draft.backup=draft.code;
+      pendingDraft=false;
+    }
     if(draft.edited&&code.trim()) log.record('code','edit','开始编写代码');
     starterControls();
     save();

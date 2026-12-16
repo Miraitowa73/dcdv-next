@@ -20,3 +20,12 @@ dialog.has-footer .dialog-body{flex:1;min-height:0;max-height:none;overflow:auto
 .practice-history time,.practice-history small {font-size:12px;opacity:.8}
 .practice-history summary {cursor:pointer;font-weight:600;padding:6px 0}
 @media(max-width:580px){.practice-history article {grid-template-columns:1fr}}
+
+.student-name {display:flex;align-items:center;gap:6px}
+.student-name span {white-space:normal;overflow-wrap:anywhere;max-width:14em;min-width:3em}
+.student-name .link {padding:6px;font-size:12px}
+.student-name .link:hover {background:#123344}
+dialog:has(#student-name-form) {width:min(440px,92vw)}
+#student-name-form .subtext {margin:0 0 20px;overflow-wrap:anywhere}
+#student-name-form .actions {justify-content:flex-end}
+#student-name-form input {width:100%;outline-offset:-1px}
