@@ -2683,7 +2683,14 @@
             </div>
         </div>
         <dialog id="practice-detail" aria-labelledby="practice-detail-title">
-            <header><h3 id="practice-detail-title"></h3><button onclick="this.closest('dialog').close()">关闭</button></header>
+            <header>
+                <h3 id="practice-detail-title" class="mr-auto"></h3>
+                <button type="button" id="copy-reference" class="practice-action practice-primary" hidden>
+                    <i data-lucide="copy" class="inline-block w-4 h-4 mr-1" aria-hidden="true"></i>
+                    <span id="copy-reference-label" aria-live="polite">复制代码</span>
+                </button>
+                <button type="button" onclick="this.closest('dialog').close()">关闭</button>
+            </header>
             <div id="practice-detail-body"></div>
         </dialog>
 
@@ -3271,7 +3278,7 @@
     <script src="./app/practice-log.js?v=next-20261216"></script>
     <script src="./app/practice-lesson.js?v=next-20261216"></script>
     <script src="./app/pwm-piano.js?v=piano-20261216"></script>
-    <script src="./app/practice.js?v=piano-20261216"></script>
+    <script src="./app/practice.js?v=copy-20261216"></script>
     <script src="./app/logic-preview.js?v=next-20261216"></script>
     <script src="./app/gate-examples.js?v=next-20261216"></script>
     <script>

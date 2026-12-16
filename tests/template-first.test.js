@@ -35,8 +35,39 @@ async function openExercise(storage) {
   const app = vm.runInContext(source + '\nPracticeWorkspace', context);
   app.init();
   await app.login({ id: 'test', role: 'student' });
-  return { app, node, events, editor: node('verilog-editor') };
+  return { app, node, events, editor: node('verilog-editor'), context };
 }
+
+test('copy uses the exact reference once without changing the draft or counting another view', async () => {
+  const {node, editor, events, context} = await openExercise(new Map());
+  const copied = [];
+  context.navigator = {clipboard: {writeText: async text => copied.push(text)}};
+  const draft = editor.value;
+  node('show-code').onclick();
+  const copy = node('copy-reference');
+  assert.equal(copy.hidden, false);
+  await copy.onclick();
+  assert.deepEqual(copied, [core.logic('(~A & B) | C','Y').code('数据流')]);
+  assert.equal(node('copy-reference-label').textContent, '已复制');
+  assert.equal(editor.value, draft);
+  assert.equal(events.filter(e => e[1] === 'reference').length, 1);
+  node('practice-info').onclick();
+  assert.equal(copy.hidden, true);
+  assert.equal(copy.onclick, null);
+});
+
+test('when clipboard access is denied only the code block is selected for manual copying', async () => {
+  const {node, context} = await openExercise(new Map());
+  const pre = {};
+  let selected;
+  context.navigator = {clipboard: {writeText: async () => { throw Error('denied'); }}};
+  context.document.getSelection = () => ({selectAllChildren: el => { selected = el; }});
+  node('practice-detail-body').querySelector = selector => selector === 'pre[data-verilog]' ? pre : null;
+  node('show-code').onclick();
+  await node('copy-reference').onclick();
+  assert.equal(selected, pre);
+  assert.equal(node('copy-reference-label').textContent, '请手动复制');
+});
 
 test('returning to a completed exercise shows blanks until explicitly continuing the local draft', async () => {
   const storage = new Map();

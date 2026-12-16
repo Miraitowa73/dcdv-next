@@ -16,6 +16,8 @@ const PracticeWorkspace = (() => {
     catch { log.status('本机缓存失败，请检查存储空间',true); }
   };
   function dialog(title,body) {
+    $('copy-reference').hidden=true;
+    $('copy-reference').onclick=null;
     $('practice-detail-title').textContent=title;
     $('practice-detail-body').innerHTML=body;
     globalThis.VerilogHighlight?.render($('practice-detail-body'));
@@ -433,6 +435,26 @@ const PracticeWorkspace = (() => {
     const saved=log.record('code','reference','查看参考代码 · '+style,{style,code});
     const notice=!saved?'查看记录待同步，请勿关闭页面。':log.context().classId?'本班老师可查看此次记录。':'个人练习。';
     dialog('参考代码 · '+style,'<p>'+notice+'关闭后可继续修改原草稿。</p><pre data-verilog>'+esc(code)+'</pre>');
+    const button=$('copy-reference'), label=$('copy-reference-label');
+    button.hidden=false;
+    label.textContent='复制代码';
+    let reset;
+    button.onclick=async function copy() {
+      clearTimeout(reset);
+      try {
+        // Copy the original source, independent of syntax highlighting and the student's draft.
+        await navigator.clipboard.writeText(code);
+      } catch {
+        if (!$('practice-detail').open || button.onclick!==copy) return;
+        const pre=$('practice-detail-body').querySelector('pre[data-verilog]');
+        document.getSelection()?.selectAllChildren(pre);
+        label.textContent='请手动复制';
+        return;
+      }
+      if (!$('practice-detail').open || button.onclick!==copy) return;
+      label.textContent='已复制';
+      reset=setTimeout(()=>{if(button.onclick===copy) label.textContent='复制代码';},1800);
+    };
   }
 
   const request=async(kind,body)=>{
