@@ -5,7 +5,8 @@ const path = require('node:path');
 const vm = require('node:vm');
 const { compileDesign, simulateDesign } = require('../backend/verilog-backend');
 
-const html = fs.readFileSync(path.join(__dirname, '..', 'DCDV.html'), 'utf8');
+// The original automatic HDL generator is still available from the local-only entry.
+const html = fs.readFileSync(path.join(__dirname, '..', 'local.html'), 'utf8');
 const sourceFunction = name => {
   const match = html.match(new RegExp(`^        (?:async )?function ${name}\\([^]*?^        }`, 'm'));
   assert.ok(match, name);

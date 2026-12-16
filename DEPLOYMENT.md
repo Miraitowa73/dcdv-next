@@ -44,12 +44,26 @@ When an independent backend is deployed, verify its health and CORS support,
 then update `DCDV.html`, `deployment-record.json` and the API routing tests
 together. Until then, retain the explicitly approved shared backend above.
 
-## Local accounts and progress
+## Main site and classroom (2026-12-16)
 
-The cloud account implementation is deployed for testing. Its production endpoint
-in `account-config.js` stays empty until the new service passes production
-verification. With an empty endpoint, the existing local release remains active.
-Never silently fall back to local accounts when a configured cloud service fails.
+The Pages root opens DCDV.html for students and management.html for teachers.
+Maintain these two entries and app/ together. The old cloud-test/ links remain
+available for compatibility. The main entries load no assets from that directory.
+The account configuration in app/account-config.js uses the same classroom
+service, storage keys and GitHub Pages origin. The compiler endpoint is unchanged.
+The browser URLs changed. No cloud tables, users, permissions or functions changed.
+
+Both FC default domains remain for testing only. Configure and verify custom
+HTTPS endpoints before production use. See the domain restriction below.
+Never fall back silently to local login if the account service fails.
+
+The previous frontend is tagged backup/pre-main-20261216-b675508. Roll back
+the frontend tree only. Leave cloud records and browser databases in place.
+
+## Browser-local accounts and progress (local.html)
+
+The former DCDV.html is preserved as local.html with the original auth-local.js.
+Migration from this browser is optional and retains the original by default.
 
 - Accounts and per-user learning progress live only in IndexedDB database
   `dcdvNextLocalAccountsV1`; no auth or progress data is sent to FC.
@@ -64,14 +78,14 @@ Never silently fall back to local accounts when a configured cloud service fails
 
 ## Cloud accounts (test deployed; production domain pending)
 
-### Independent browser test entry (2026-11-09)
+### Historical browser test entry (2026-11-09)
 
 The user authorized a new test URL:
 `https://miraitowa73.github.io/dcdv-next/cloud-test/`.
 `cloud-test/index.html` is the cloud-enabled app, with a visible test badge,
-noindex metadata and a link back to the original. Its `account-config.js`
+noindex metadata and a link to DCDV.html. Its `account-config.js`
 selects the existing FC test origin; it never silently falls back to local login.
-`DCDV.html` and the root `auth-local.js` retain the original release contents.
+At that time DCDV.html and the root auth-local.js retained the original release contents.
 The cloud preparation changes now live in this separate test app. The test
 app shares circuit/image assets, the existing compile backend, and its own
 cloud account database; it does not create another paid cloud resource.
@@ -147,7 +161,7 @@ or tracing. FC has concurrency 1 and a verified total elastic instance quota 1.
    a session by logging out. Confirm all three tables are reachable with the
    minimal policy and restart the function to verify persistence. If any check
    fails, do not switch the frontend.
-7. After binding a production custom domain, set `account-config.js` to its verified HTTPS origin, update
+7. After binding a production custom domain, set `app/account-config.js` to its verified HTTPS origin, update
    `resources.json` / `deployment-record.json`, run CI, publish NEXT, and verify
    the live login/migration flow in the original browser. The compiler URL stays
    the same. Keep the local database until each user explicitly migrates it.

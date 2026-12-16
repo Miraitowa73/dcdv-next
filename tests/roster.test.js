@@ -1,8 +1,8 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const XLSX = require('../cloud-test/vendor/xlsx.full.min');
-const { parseCsv, normalizeRows, readFile, template } = require('../cloud-test/roster');
+const XLSX = require('../app/vendor/xlsx.full.min');
+const { parseCsv, normalizeRows, readFile, template } = require('../app/roster');
 const file = (book, name = 'test.xlsx') => { const bytes = XLSX.write(book, { type: 'buffer', bookType: 'xlsx' }); return { name, size: bytes.length, arrayBuffer: async () => bytes }; };
 const bookWith = sheet => { const book = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(book, sheet, '名单'); return book; };
 test('CSV retains leading zeros, BOM, quotes and embedded commas', () => {

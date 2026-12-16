@@ -35,7 +35,7 @@ function fixture(challenge = false, loop = false) {
   const challengeFsmData = JSON.parse(JSON.stringify(fsmData));
   const data = challenge ? challengeFsmData : fsmData;
   const elements = {
-    'fsm-surface': surface, 'challenge-fsm-surface': surface,
+    'fsm-type': { value: 'mealy' }, 'fsm-surface': surface, 'challenge-fsm-surface': surface,
     'fsm-preview': createElement(), 'challenge-fsm-preview': createElement(),
   };
   const effects = { saved: 0, renders: 0 };
@@ -47,7 +47,7 @@ function fixture(challenge = false, loop = false) {
     saveActiveChallengeFsmDraft: () => effects.saved++,
   });
   vm.runInContext('let fsmLabelDrag = null;\n' + [
-    'getFsmPath', 'getFsmLabelPosition', 'getFsmSurfacePoint', 'appendFsmTransitionLabel',
+    'fsmVisibleLabel', 'getFsmPath', 'getFsmLabelPosition', 'getFsmSurfacePoint', 'appendFsmTransitionLabel',
     'moveFsmTransitionLabel', 'finishFsmTransitionLabelDrag', 'safeReleasePointerCapture',
     'isPrimaryPointerStillDown', 'cloneChallengeFsmDraft', 'restoreChallengeFsmDraft',
   ].map(sourceFunction).join('\n'), context);

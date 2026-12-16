@@ -8,7 +8,7 @@ const root = path.resolve(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'cloud-test/index.html'), 'utf8');
 
 test('independent test entry selects the cloud service and fails closed, while original stays local', () => {
-  const original = fs.readFileSync(path.join(root, 'DCDV.html'), 'utf8');
+  const original = fs.readFileSync(path.join(root, 'local.html'), 'utf8');
   assert.doesNotMatch(original, /auth-cloud\.js|DCDV_ACCOUNT_API_BASE/);
   assert.match(html, /云端账号.*测试版/);
   assert.match(html, /name="robots" content="noindex, nofollow"/);

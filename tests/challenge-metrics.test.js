@@ -3,7 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
-const { createTracker } = require('../cloud-test/challenge-metrics');
+const { createTracker } = require('../app/challenge-metrics');
 const { summarize } = require('../cloud-account/progress-summary');
 function fixture(state = { completed: {}, metrics: {} }) {
   let clock = 0;
@@ -49,7 +49,7 @@ test('summary totals only catalog metrics, preserves missing coverage, and never
   assert.equal(summary.completionTimePartial, true); assert.equal(summary.errorCount, 2); assert.equal(summary.errorsPartial, true);
   assert.doesNotMatch(JSON.stringify(summary), /PRIVATE|secret|fabricated/);
 });
-const html = fs.readFileSync(require('node:path').join(__dirname, '../cloud-test/index.html'), 'utf8');
+const html = fs.readFileSync(require('node:path').join(__dirname, '../DCDV.html'), 'utf8');
 function gradeFixture() {
   const f = fixture(); const key = 'stairs:hdl'; f.tracker.sync(key, true);
   const context = vm.createContext({ currentDcdvUser: { id: 'fake' }, progressOperationBusy: false, challengeGradeInFlight: false,

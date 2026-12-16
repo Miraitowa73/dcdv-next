@@ -4,8 +4,8 @@ const assert = require('node:assert/strict');
 const { randomUUID } = require('node:crypto');
 const fs = require('node:fs');
 const vm = require('node:vm');
-const core = require('../cloud-test/practice-core');
-const { summary } = require('../cloud-test/practice-history');
+const core = require('../app/practice-core');
+const { summary } = require('../app/practice-history');
 const { compileDesign, simulateDesign } = require('../backend/verilog-backend');
 
 function machine(moore = false, registered = false) {
@@ -168,7 +168,7 @@ test('A6 offline reload and a late callback retain ownership, class and original
       if(data.event)requests.push([data.classId,data.event.kind,data.event.seq]);
       return {id:'stored'};
     }}};
-    vm.runInNewContext(fs.readFileSync(require.resolve('../cloud-test/practice-log'),'utf8'),
+    vm.runInNewContext(fs.readFileSync(require.resolve('../app/practice-log'),'utf8'),
       {window,localStorage:storage,TextEncoder,structuredClone,document:{getElementById:()=>label},crypto:{randomUUID},setTimeout(){},clearTimeout(){}});
     return window.PracticeLog;
   }

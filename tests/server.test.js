@@ -76,8 +76,8 @@ function request(port, { method = 'GET', pathname = '/', body, headers = {} } = 
   });
 }
 
-test('DCDV NEXT uses the approved shared API while keeping local accounts separate', () => {
-  const html = fs.readFileSync(path.join(__dirname, '..', 'DCDV.html'), 'utf8');
+test('local compatibility entry uses the approved shared API and keeps accounts local', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'local.html'), 'utf8');
   assert.match(html, /const DCDV_FC_API_BASE = 'https:\/\/dcdv-online-beydonrfai\.cn-hangzhou\.fcapp\.run'/);
   assert.doesNotMatch(html, /dcdv-next\.invalid/);
   assert.doesNotMatch(html, /dcdvChallengeProgressV1/);
@@ -109,7 +109,7 @@ function frontendApiContext(hostname, fetch, override) {
     window: { location: { hostname }, DCDV_API_BASE: override },
     fetch,
     compiledDesign: { backend: { toolchain: { ok: true } }, compileOk: false },
-    setBackendStatus: (tone, message) => { state.status = { tone, message }; },
+    setBackendStatus: (tone, message, detail) => { state.status = { tone, message, detail }; },
     setCompiledSummary: (message) => { state.summary = message; },
     updateWaveBlockingHint: () => {},
   });
@@ -141,8 +141,8 @@ test('Pages network errors give cloud guidance and clear stale backend status', 
   });
   await context.refreshBackendHealth();
   assert.equal(state.status.tone, 'bad');
-  assert.match(state.summary, /云端后端/);
-  assert.doesNotMatch(state.summary, /npm start|localhost/);
+  assert.match(state.status.detail, /云端后端/);
+  assert.doesNotMatch(state.status.detail, /npm start|localhost/);
   assert.equal(context.compiledDesign.backend, null);
 });
 
@@ -152,7 +152,7 @@ test('HTTP health failures are not reported as missing compilers', async () => {
   }));
   await context.refreshBackendHealth();
   assert.equal(state.status.tone, 'bad');
-  assert.match(state.summary, /HTTP 502/);
+  assert.match(state.status.detail, /HTTP 502/);
   assert.equal(context.compiledDesign.backend, null);
 });
 

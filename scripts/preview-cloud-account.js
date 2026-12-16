@@ -29,11 +29,11 @@ http.createServer(async (req, res) => {
       const result = await handle({ method: req.method, path: req.url, headers: req.headers, body: Buffer.concat(chunks).toString('utf8'), sourceIp: req.socket.remoteAddress });
       res.writeHead(result.statusCode, result.headers); res.end(result.body); return;
     }
-    if (['/account-config.js', '/cloud-test/account-config.js', '/legacy-config.js'].includes(pathname)) {
+    if (['/account-config.js', '/app/account-config.js', '/cloud-test/account-config.js', '/legacy-config.js'].includes(pathname)) {
       res.writeHead(200, { 'Content-Type': 'application/javascript', 'Cache-Control': 'no-store' });
       res.end(`window.DCDV_ACCOUNT_API_BASE = ${JSON.stringify(pathname === '/legacy-config.js' ? '' : origin)};`); return;
     }
-    const file = resolvePublicStaticPath(root, pathname === '/legacy.html' ? '/DCDV.html' : pathname);
+    const file = resolvePublicStaticPath(root, pathname === '/legacy.html' ? '/local.html' : pathname);
     if (!file) { res.writeHead(404); res.end(); return; }
     let content = await fs.readFile(file);
     if (file.endsWith('.html')) {
@@ -44,4 +44,4 @@ http.createServer(async (req, res) => {
     const type = file.endsWith('.html') ? 'text/html; charset=utf-8' : file.endsWith('.js') ? 'application/javascript; charset=utf-8' : file.endsWith('.css') ? 'text/css; charset=utf-8' : file.endsWith('.webp') ? 'image/webp' : 'application/octet-stream';
     res.writeHead(200, { 'Content-Type': type, 'Cache-Control': 'no-store' }); res.end(content);
   } catch { res.writeHead(500); res.end('Local preview error'); }
-}).listen(port, '127.0.0.1', () => console.log(`Local account preview: ${origin}/cloud-test/ (memory store, test only)`));
+}).listen(port, '127.0.0.1', () => console.log(`Local account preview: ${origin}/ (memory store, test only)`));

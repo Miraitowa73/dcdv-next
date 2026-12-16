@@ -3,8 +3,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const source = name => fs.readFileSync(path.join(__dirname, '..', 'cloud-test', name), 'utf8');
-const html = source('index.html');
+const source = name => fs.readFileSync(path.join(__dirname, '..', 'app', name), 'utf8');
+const html = fs.readFileSync(path.join(__dirname, '..', 'DCDV.html'), 'utf8');
 function fixture() {
   const schState = {components:[],wires:[]};
   const context = vm.createContext({schState,activeDefineModeName:'电路原理图'});

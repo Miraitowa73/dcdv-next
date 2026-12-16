@@ -4,7 +4,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const html = fs.readFileSync(path.join(__dirname, '..', 'DCDV.html'), 'utf8');
+// The original automatic HDL generator is still available from the local-only entry.
+const html = fs.readFileSync(path.join(__dirname, '..', 'local.html'), 'utf8');
 function sourceFunction(name) {
   const source = html.match(new RegExp(`^        function ${name}\\([^]*?^        }`, 'm'));
   assert.ok(source, `Missing function ${name}`);

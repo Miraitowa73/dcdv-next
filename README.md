@@ -1,9 +1,12 @@
 # DCDV NEXT
 
 DCDV NEXT is the development edition of the Digital Circuit Design Visualizer,
-with a separate frontend, repository and browser-local accounts.
+with a separate frontend, repository and cloud classroom. The main site is
+available for testing while the FC services await custom HTTPS domains.
 
 - New frontend: `https://miraitowa73.github.io/dcdv-next/`
+- Teacher entry: https://miraitowa73.github.io/dcdv-next/management.html
+- Browser-local accounts: https://miraitowa73.github.io/dcdv-next/local.html
 - New repository: `miraitowa73/dcdv-next`
 - Active backend (shared with user approval on 2026-09-20):
   `https://dcdv-online-beydonrfai.cn-hangzhou.fcapp.run`
@@ -23,7 +26,9 @@ npm test
 npm start
 ```
 
-Open `http://127.0.0.1:3030/`. DeepSeek credentials are read from environment
+Open http://127.0.0.1:3030/local.html for local accounts. For an isolated
+classroom UI with in-memory accounts, run `node scripts/preview-cloud-account.js`
+and open http://127.0.0.1:8975/ instead. DeepSeek credentials are read from environment
 variables or an ignored local configuration file; they must never be committed.
 
 ## Deployment

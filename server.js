@@ -158,14 +158,20 @@ function resolvePublicStaticPath(projectRoot, pathname) {
     return path.join(projectRoot, 'DCDV.html');
   }
 
-  if (['/auth-local.js', '/auth-cloud.js', '/account-config.js'].includes(pathname)) {
+  if (['/auth-local.js', '/auth-cloud.js', '/account-config.js', '/local.html', '/management.html'].includes(pathname)) {
     return path.join(projectRoot, pathname.slice(1));
   }
 
   if (['/cloud-test/', '/cloud-test/index.html'].includes(pathname)) {
     return path.join(projectRoot, 'cloud-test', 'index.html');
   }
-  if (['/cloud-test/auth-local.js', '/cloud-test/account-config.js', '/cloud-test/management.html', '/cloud-test/management.js', '/cloud-test/management.css', '/cloud-test/roster.js', '/cloud-test/challenge-metrics.js', '/cloud-test/practice.css', '/cloud-test/logic-preview.js', '/cloud-test/gate-examples.js', '/cloud-test/practice-core.js', '/cloud-test/practice-lesson.js', '/cloud-test/practice-log.js', '/cloud-test/practice.js', '/cloud-test/practice-history.js', '/cloud-test/vendor/xlsx.full.min.js'].includes(pathname)) {
+  const publicModules = [
+    'auth-local.js', 'account-config.js', 'management.js', 'management.css', 'roster.js', 'challenge-metrics.js',
+    'practice.css', 'logic-preview.js', 'gate-examples.js', 'practice-core.js', 'practice-lesson.js',
+    'practice-log.js', 'practice.js', 'practice-history.js', 'vendor/xlsx.full.min.js',
+  ];
+  if (['/cloud-test/management.html', '/app/verilog-highlight.js', '/app/verilog-highlight.css'].includes(pathname)
+    || publicModules.some(file => pathname === '/app/' + file || pathname === '/cloud-test/' + file)) {
     return path.join(projectRoot, pathname.slice(1));
   }
 
