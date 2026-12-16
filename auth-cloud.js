@@ -16,6 +16,7 @@
     let conflict = false;
     let generation = 0;
     let writes = Promise.resolve();
+    let refreshingName = null;
     const error = (message, code, status) => Object.assign(new Error(message), { code, status });
     function forget() {
       generation++;
@@ -84,6 +85,24 @@
           user = result.user;
           return user;
         } catch (cause) { if (cause.status === 401) return null; throw cause; }
+      },
+      async refreshStudentName() {
+        const current = user;
+        if (current?.role !== 'student' || refreshingName === current) return false;
+        refreshingName = current;
+        try {
+          const { user: fresh } = await request('me');
+          if (user !== current || fresh?.id !== current.id || fresh.role !== current.role ||
+              typeof fresh.displayName !== 'string' || fresh.displayName === current.displayName) return false;
+          // Keep this session's progress revision, unsaved work and identity intact.
+          current.displayName = fresh.displayName;
+          return true;
+        } catch {
+          // A background refresh must not interrupt an exercise. Retry on the next visit.
+          return false;
+        } finally {
+          if (refreshingName === current) refreshingName = null;
+        }
       },
       async clearSession() {
         if (token) {

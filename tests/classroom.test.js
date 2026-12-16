@@ -217,7 +217,7 @@ test('teachers cannot access another class, remove is immediate, and stale impor
   assert.equal(retry.results[0].status, 'error');
   assert.ok(await store.get('users', '20260002'));
 });
-test('teacher corrects only the current class name, retaining login, activity and other memberships', async () => {
+test('teacher synchronizes account and class name, retaining login, activity and other memberships', async () => {
   const { store, actor, call, teacher, group, importRows } = await fixture();
   const other = await actor('teacher02', 'teacher');
   const student = await actor('00123456');
@@ -235,7 +235,7 @@ test('teacher corrects only the current class name, retaining login, activity an
   await api(student.token)('practice/sessions', { classId: group.id, title: '与门', definition: { type: '逻辑表达式', expression: 'A & B' } });
   const base = 'classes/' + group.id + '/students/' + member.userId;
   const snapshot = async () => ({
-    account: await store.get('users', member.studentNumber), progress: await store.get('progress', member.userId),
+    account: (await store.get('users', member.studentNumber)).value, progress: await store.get('progress', member.userId),
     practice: await store.scan('practice', ''), other: await store.get('class_members', 'c:' + second.id + ':' + member.userId)
   });
   const before = await snapshot();
@@ -246,11 +246,15 @@ test('teacher corrects only the current class name, retaining login, activity an
   assert.equal((await teach('classes/' + group.id + '/students')).students[0].name, '李明');
   assert.equal((await teach(base + '/progress')).name, '李明');
   assert.equal((await teach(base + '/practice')).name, '李明');
-  assert.deepEqual(await snapshot(), before);
+  assert.deepEqual(await snapshot(), { ...before, account: { ...before.account, displayName: '李明' } });
+  assert.equal((await api(student.token)('me')).user.displayName, '李明');
+  assert.equal((await call('login', { username: member.studentNumber, password: 'Test-password-123' })).user.displayName, '李明');
+  const audit = await store.scan('classes', 'audit:');
+  assert.ok(audit.rows.some(row => row.value.action === 'student.rename' && row.value.status === 'completed' && row.value.actorId === teacher.user.id));
   assert.equal(await renameStudent(teach, group, member, '李明'), '李明');
-  await assert.rejects(renameStudent(teach, group, member, '李铭'), /已更新/);
+  await assert.rejects(renameStudent(teach, group, member, '李铭'), /NAME_CHANGED/);
   await teach(base + '/remove', {});
-  await assert.rejects(renameStudent(teach, group, member, '李铭'), /核对/);
+  await assert.rejects(renameStudent(teach, group, member, '李铭'), /STUDENT_NOT_FOUND/);
   assert.equal((await teach('classes/' + group.id + '/students')).students.length, 0);
   await call('classes/' + group.id, { archived: true }, teacher.token, 'PUT');
   await assert.rejects(renameStudent(teach, group, member, '李铭'), /CLASS_ARCHIVED/);
@@ -263,14 +267,62 @@ test('student name correction cannot confirm unrelated, invalid or missing roste
   for (const invalid of ['  ', 'a'.repeat(41), 'a\nb']) {
     await assert.rejects(renameStudent(noRequest, group, member, invalid), /1–40/);
   }
-  assert.equal(await renameStudent(noRequest, group, member, ' 王丽 '), '王丽');
   await assert.rejects(renameStudent(noRequest, { ...group, archived: true }, member, '王莉'), /恢复班级/);
-  for (const mismatch of [{ status: 'new' }, { status: 'existing' }, { studentNumber: '999999' }, { index: 2 }, { name: '其他' }]) {
-    const api = async path => {
-      assert.match(path, /import\/preview$/);
-      return { previewId: randomUUID(), rows: [{ ...member, status: 'member', name: '王莉', priorName: member.name, nameConflict: true, index: 0, ...mismatch }] };
+  for (const mismatch of [{ userId: randomUUID() }, { studentNumber: '999999' }, { name: '其他' }]) {
+    const api = async (path, data) => {
+      assert.equal(path, 'classes/' + group.id + '/students/' + member.userId + '/name');
+      assert.deepEqual(data, { name: '王莉', previousName: '王丽' });
+      return { ...member, name: '王莉', ...mismatch };
     };
     await assert.rejects(renameStudent(api, group, member, '王莉'), /核对/);
+  }
+});
+
+test('saving the same roster name repairs a prior class-only edit without resetting an imported account', async () => {
+  const { store, call, teacher, group, preview, importRows } = await fixture();
+  const studentNumber = '20260009';
+  await importRows([{ studentNumber, name: '原姓名' }]);
+  const before = await store.get('users', studentNumber);
+  const member = { studentNumber, userId: before.value.id, name: '新姓名' };
+  const p = await preview([member]);
+  const root = 'classes/' + group.id;
+  const legacy = await call(root + '/import', { previewId: p.previewId, indices: [0], confirmedNames: [0] }, teacher.token);
+  assert.equal(legacy.results[0].status, 'success');
+  assert.deepEqual(await store.get('users', studentNumber), before);
+  const api = (path, data) => call(path, data, teacher.token);
+  assert.equal(await renameStudent(api, group, member, ' 新姓名 '), '新姓名');
+  const after = await store.get('users', studentNumber);
+  assert.deepEqual(after.value, { ...before.value, displayName: '新姓名' });
+  assert.equal(await renameStudent(api, group, member, '新姓名'), '新姓名');
+  assert.deepEqual(await store.get('users', studentNumber), after);
+});
+
+test('student rename rejects extra fields, stale identities, role changes and conflicting writes', async () => {
+  const { store, call, teacher, group, importRows, actor } = await fixture();
+  const number = '20260008';
+  await importRows([{ studentNumber: number, name: '原姓名' }]);
+  const before = await store.get('users', number);
+  const id = before.value.id;
+  const key = 'c:' + group.id + ':' + id;
+  const url = 'classes/' + group.id + '/students/' + id + '/name';
+  const data = { name: '新姓名', previousName: '原姓名' };
+  const admin = await actor('admin01', 'admin');
+  assert.equal((await call(url, data, admin.token)).status, 403);
+  for (const invalid of [{ name: ' ' }, { role: 'teacher' }, { username: 'another' }, { previousName: null }]) {
+    assert.equal((await call(url, { ...data, ...invalid }, teacher.token)).status, 400);
+  }
+  const put = store.put;
+  store.put = async (...args) => args[0] === 'users' ? false : put(...args);
+  assert.equal((await call(url, data, teacher.token)).status, 409);
+  assert.equal((await store.get('class_members', key)).value.name, data.previousName);
+  assert.deepEqual(await store.get('users', number), before);
+  store.put = put;
+  for (const change of [{ id: randomUUID() }, { role: 'teacher' }]) {
+    const account = await store.get('users', number);
+    await store.put('users', number, { ...before.value, ...change }, account.version);
+    assert.equal((await call(url, data, teacher.token)).status, 409);
+    assert.equal((await store.get('class_members', key)).value.name, data.previousName);
+    assert.equal((await store.get('users', number)).value.displayName, data.previousName);
   }
 });
 

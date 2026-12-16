@@ -54,8 +54,6 @@
     XLSX.utils.book_append_sheet(book, XLSX.utils.aoa_to_sheet([['填写说明'], ['在首个工作表填写学号和姓名，每次最多 500 人。'], ['学号必须保留前导 0，不要使用公式或科学计数法。'], ['新账号的临时密码为学号后六位，首次登录强制修改。'], ['已有账号保留密码和进度。']]), '填写说明');
     return book;
   }
-  // The classroom service supports correcting a name through a confirmed roster row.
-  // Never confirm a new account, an absent member or a name changed since the list loaded.
   async function renameStudent(api, group, member, value) {
     if (!group || group.archived) throw new Error('请先恢复班级，再修改学生姓名。');
     if (!member?.studentNumber || !member.userId) throw new Error('名单已变化，请刷新进度后重试。');
@@ -63,24 +61,10 @@
     if (!name || Array.from(name).length > 40 || /[\u0000-\u001f\u007f]/.test(value)) {
       throw new Error('请输入 1–40 个字符的学生姓名。');
     }
-    if (name === member.name) return name;
-    const { studentNumber } = member;
-    const route = 'classes/' + group.id + '/import';
-    const { previewId, rows } = await api(route + '/preview', { rows: [{ studentNumber, name }] });
-    const row = rows?.[0];
-    if (!previewId || rows?.length !== 1 || row?.index !== 0 || row.status !== 'member' ||
-        row.studentNumber !== studentNumber || row.name !== name) {
-      throw new Error('无法核对本班学生信息，请刷新进度后重试。');
-    }
-    // A retry after a lost response may already have the intended result.
-    if (row.priorName === name) return name;
-    if (!row.nameConflict || row.priorName !== member.name) {
-      throw new Error('这名学生的姓名已更新，请刷新进度后重新核对。');
-    }
-    const { results } = await api(route, { previewId, indices: [0], confirmedNames: [0] });
-    const result = results?.[0];
-    if (result?.status !== 'success' || result.index !== 0 || result.created !== false) {
-      throw new Error(result?.message || '未能确认姓名已保存，请刷新进度后核对。');
+    const route = 'classes/' + group.id + '/students/' + member.userId + '/name';
+    const saved = await api(route, { name, previousName: member.name });
+    if (saved?.userId !== member.userId || saved.studentNumber !== member.studentNumber || saved.name !== name) {
+      throw new Error('未能确认姓名已同步，请刷新进度后核对。');
     }
     return name;
   }

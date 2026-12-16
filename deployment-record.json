@@ -37,11 +37,17 @@
     "test_frontend_url": "https://miraitowa73.github.io/dcdv-next/cloud-test/",
     "test_frontend_enabled": true,
     "test_frontend_approved_on": "2026-11-09",
-    "verified_at": "2026-12-15T04:49:18.787Z",
-    "regression_tests_passed": 113,
+    "verified_at": "2026-12-16T07:49:17.725Z",
+    "regression_tests_passed": 131,
     "cloud_smoke_checks_passed": 16,
     "budget_alerts_configured": false,
-    "deployment_zip_sha256": "57eb9fadac242fbbbb98c66fe295027464deece40e791bcf8448916e493019e8",
+    "deployment_zip_sha256": "6ff986b03330f150f79288b70619f04440916c5c4a0ce2d9783c126204d4a897",
+    "student_name_sync": {
+      "feature": "student-display-name-v1",
+      "account_health": "verified",
+      "browser_checks": "local isolated teacher and student sessions including same-name repair",
+      "previous_site_tag": "backup/pre-student-name-20261216-88343dd"
+    },
     "practice": {
       "source_commit": "b5bc4bda1a5674902d3428b83c43fddc3a275443",
       "previous_site_tag": "backup/pre-practice-20261215-aa368ea",

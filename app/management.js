@@ -79,8 +79,16 @@
     } while (cursor);
     return output;
   }
-  async function loadHome() {
+  function renderIdentity() {
     $('#identity').textContent = `${user.displayName || user.username} · ${{ admin: '管理员', teacher: '老师', student: '学生' }[user.role] || '学生'}`;
+  }
+  async function refreshStudentName() {
+    if (!document.hidden && user?.role === 'student' && await auth.refreshStudentName() && user) renderIdentity();
+  }
+  document.addEventListener('visibilitychange', refreshStudentName);
+  window.addEventListener('focus', refreshStudentName);
+  async function loadHome() {
+    renderIdentity();
     $('#logout-action').hidden = false; $('#password-action').hidden = !!user.mustChangePassword;
     $('#profile-action').hidden = !!user.mustChangePassword || !['teacher', 'admin'].includes(user.role);
     if (user.mustChangePassword) { $('#nav-title').textContent = '设置个人密码'; $('#content').innerHTML = passwordForm(true); return; }
@@ -127,7 +135,7 @@
     modal('修改学生姓名', `<form id="student-name-form" data-class="${esc(selected.id)}" data-id="${esc(member.userId)}">
       <p class="subtext">${esc(selected.name)} · 学号 <span class="mono">${esc(member.studentNumber)}</span></p>
       <label>学生姓名<input name="studentName" value="${esc(member.name)}" required maxlength="40" autocomplete="off" autofocus></label>
-      <p class="help">仅修改本班名单、闯关明细和练习记录中显示的姓名。学号、密码、学习进度和其他班级的姓名保持不变。</p>
+      <p class="help">保存后会同步更新学生账号和本班显示的姓名。学号、密码、学习进度和其他班级的名单保持不变。</p>
       <div class="actions"><button type="button" data-action="close">取消</button><button class="primary" type="submit">保存姓名</button></div>
     </form>`);
     $('#student-name-form input').select();
@@ -143,12 +151,11 @@
     try {
       const name = await DcdvRoster.renameStudent(api, selected, member, value);
       dialog.close();
-      if (member.name === name) return;
       member.name = name;
       const search = $('#search');
       if (!matchesStudent(member, search.value)) search.value = member.studentNumber;
       renderStudents();
-      notice(`已将本班学号 ${member.studentNumber} 的姓名更新为${name}。`);
+      notice(`学号 ${member.studentNumber} 的账号和本班姓名已同步为${name}。`);
       document.querySelector(`[data-action="rename-student"][data-id="${CSS.escape(member.userId)}"]`)?.focus();
     } finally {
       submit.textContent = '保存姓名';

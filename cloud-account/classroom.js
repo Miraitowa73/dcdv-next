@@ -200,7 +200,7 @@ function createClassroom({ store, now = Date.now, rateLimit }) {
     const match = /^\/api\/account\/classes\/([a-f0-9-]{36})(?:\/(.*))?$/.exec(path);
     if (!match) return null;
     const [, classId, action = ''] = match;
-    const group = await ownedClass(user, classId, method === 'POST' && action.startsWith('import'));
+    const group = await ownedClass(user, classId, method === 'POST' && (action.startsWith('import') || action.endsWith('/name')));
     if (!action && method === 'PUT') {
       return audited(user, 'class.update', classId, async () => {
         const value = { ...group.value, ...(data.name === undefined ? {} : { name: displayName(data.name) }) };
@@ -220,9 +220,40 @@ function createClassroom({ store, now = Date.now, rateLimit }) {
       });
       return { students, cursor: page.cursor };
     }
-    const student = /^students\/([a-f0-9-]{36})\/(progress|remove)$/.exec(action);
+    const student = /^students\/([a-f0-9-]{36})\/(progress|remove|name)$/.exec(action);
     if (student) {
       const member = await memberOf(classId, student[1]);
+      if (student[2] === 'name' && method === 'POST') {
+        if (Object.keys(data).some(key => !['name', 'previousName'].includes(key))) fail(400, 'INVALID_PROFILE', '此入口仅支持修改学生姓名。');
+        const name = displayName(data.name);
+        const previousName = displayName(data.previousName);
+        const { userId, usernameKey, studentNumber: number } = member.value;
+        if (member.value.classId !== classId || userId !== student[1] || !usernameKey || keyFor(number) !== usernameKey) {
+          fail(409, 'MEMBER_MISMATCH', '学生信息不一致，请刷新名单后核对。');
+        }
+        if (previousName !== member.value.name && name !== member.value.name) fail(409, 'NAME_CHANGED', '这名学生的姓名已更新，请刷新进度后重新核对。');
+        await rateLimit('profile-change', user.id, 20, 60000);
+        const target = classId + ':' + userId;
+        return audited(user, 'student.rename', target, async () => {
+          const account = await store.get('users', usernameKey);
+          if (!account || account.value.id !== userId || roleOf(account.value) !== 'student') {
+            fail(409, 'ACCOUNT_ROLE_CONFLICT', '学生账号或身份已改变，请刷新进度后核对。');
+          }
+          const key = 'c:' + target;
+          const revision = randomUUID();
+          const rosterChanged = member.value.name !== name;
+          if (rosterChanged && !await store.put('class_members', key, { ...member.value, name }, member.version, revision)) {
+            fail(409, 'CONFLICT', '名单已改变，请刷新进度后核对。');
+          }
+          // Earlier edits updated only the roster. Even an unchanged name can repair the account.
+          if (account.value.displayName !== name && !await store.put('users', usernameKey, { ...account.value, displayName: name }, account.version)) {
+            // Compensate a definite conflict only if nobody else changed our membership write.
+            if (rosterChanged) await store.put('class_members', key, member.value, revision);
+            fail(409, 'CONFLICT', '账号已改变，请刷新进度后重新保存姓名。');
+          }
+          return { userId, studentNumber: number, name };
+        });
+      }
       if (student[2] === 'progress' && method === 'GET') return { studentNumber: member.value.studentNumber, name: member.value.name, ...await summaryFor(member.value) };
       if (student[2] === 'remove' && method === 'POST') return audited(user, 'member.remove', `${classId}:${student[1]}`, async () => {
         if (!await store.put('class_members', `c:${classId}:${student[1]}`, { ...member.value, active: false }, member.version)) fail(409, 'CONFLICT', '名单已改变，请刷新重试。');

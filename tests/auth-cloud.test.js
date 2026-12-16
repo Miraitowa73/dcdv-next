@@ -94,3 +94,23 @@ test('cloud client rejects insecure remote endpoints', () => {
   assert.throws(() => createClient({ baseUrl: 'http://accounts.example', utils }), /HTTPS/);
   assert.throws(() => createClient({ baseUrl: 'https://accounts.example/?token=secret', utils }), /独立域名/);
 });
+
+test('refreshing a student name updates the signed-in user and retains unsaved progress revision', async () => {
+  const app = setup();
+  const { auth } = app.client();
+  const user = await auth.createUser('Student', 'cross-device-password');
+  await auth.loadProgress(user.id);
+  await auth.saveProgress(user.id, { completed: { first: true } });
+  const record = await app.store.get('users', 'student');
+  await app.store.put('users', 'student', { ...record.value, displayName: '李明' }, record.version);
+  app.offline(true);
+  assert.equal(await auth.refreshStudentName(), false);
+  app.offline(false);
+  assert.equal(await auth.refreshStudentName(), true);
+  assert.equal(user.displayName, '李明');
+  assert.equal(await auth.refreshStudentName(), false);
+  await auth.saveProgress(user.id, { completed: { first: true, second: true } });
+  assert.equal((await auth.loadProgress(user.id)).completed.second, true);
+  await auth.clearSession();
+  assert.equal(await auth.refreshStudentName(), false);
+});

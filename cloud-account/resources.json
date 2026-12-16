@@ -1,6 +1,6 @@
 {
   "status": "test-deployed-production-domain-pending",
-  "verifiedAt": "2026-12-15T04:49:18.787Z",
+  "verifiedAt": "2026-12-16T07:49:17.725Z",
   "region": "cn-hangzhou",
   "instanceName": "dcdv-accounts",
   "instanceType": "CU-capacity",
@@ -110,7 +110,7 @@
   "indexes": [],
   "testApiOrigin": "https://dcdv-ne-account-mswdnmdfrd.cn-hangzhou.fcapp.run",
   "testFrontendUrl": "https://miraitowa73.github.io/dcdv-next/cloud-test/",
-  "deploymentZipSha256": "57eb9fadac242fbbbb98c66fe295027464deece40e791bcf8448916e493019e8",
+  "deploymentZipSha256": "6ff986b03330f150f79288b70619f04440916c5c4a0ce2d9783c126204d4a897",
   "productionDomainStatus": "User has no domain and requested test deployment only on 2026-10-10.",
   "accountApiOrigin": null
 }
